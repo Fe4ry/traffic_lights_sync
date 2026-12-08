@@ -1,0 +1,29 @@
+# SUMO simülasyon çıktıları ve loglar
+*.tripinfo.xml
+*.summary.xml
+*.fcd.xml
+*.emission.xml
+*.queue.xml
+*.vtk.xml
+*output*.xml
+sumo_log.txt
+*.log
+
+# Netedit / SUMO geçici ve yedek dosyaları
+*.bak
+*.tmp
+*~
+.netedit*
+
+# Python (ileride TraCI / analiz scripti eklersen)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editör ve İşletim Sistemi (Windows & Linux)
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
