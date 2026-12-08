@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="arac" accel="2.6" decel="4.5" sigma="0.5" length="5.0" maxSpeed="13.89"/>
+
+    <!-- Ana cadde boydan boya rotalar -->
+    <route id="r_dogu" edges="salim_b2k salim_k1_k2 salim_k2_isik salim_isik_k3 salim_k3_d"/>
+    <route id="r_bati" edges="salim_d_k3 salim_k3_isik salim_isik_k2 salim_k2_k1 salim_k2b"/>
+
+    <!-- 1. Kavşak (n_kavsak) rotaları -->
+    <route id="r_guney_dogu" edges="yan_g2k salim_k1_k2 salim_k2_isik salim_isik_k3 salim_k3_d"/>
+    <route id="r_dogu_guney" edges="salim_b2k yan_k2g"/>
+    <route id="r_bati_guney" edges="salim_d_k3 salim_k3_isik salim_isik_k2 salim_k2_k1 yan_k2g"/>
+    <route id="r_guney_bati" edges="yan_g2k salim_k2b"/>
+
+    <!-- 2. Kavşak (n_kavsak2) rotaları -->
+    <route id="r_guney2_dogu" edges="yan2_g2k salim_k2_isik salim_isik_k3 salim_k3_d"/>
+    <route id="r_dogu_guney2" edges="salim_b2k salim_k1_k2 yan2_k2g"/>
+    <route id="r_bati_guney2" edges="salim_d_k3 salim_k3_isik salim_isik_k2 yan2_k2g"/>
+    <route id="r_guney2_bati" edges="yan2_g2k salim_k2_k1 salim_k2b"/>
+
+    <!-- 3. Kavşak (n_kavsak3) rotaları -->
+    <route id="r_guney3_dogu" edges="yan3_g2k salim_k3_d"/>
+    <route id="r_dogu_guney3" edges="salim_b2k salim_k1_k2 salim_k2_isik salim_isik_k3 yan3_k2g"/>
+    <route id="r_bati_guney3" edges="salim_d_k3 yan3_k2g"/>
+    <route id="r_guney3_bati" edges="yan3_g2k salim_k3_isik salim_isik_k2 salim_k2_k1 salim_k2b"/>
+
+    <!-- Akışlar (begin değerine göre sıralı) -->
+    <flow id="dogu" type="arac" route="r_dogu" begin="0" end="300" period="4" departLane="best" departSpeed="max"/>
+    <flow id="bati" type="arac" route="r_bati" begin="1" end="300" period="4" departLane="best" departSpeed="max"/>
+    <flow id="guney_dogu" type="arac" route="r_guney_dogu" begin="2" end="300" period="8" departLane="best" departSpeed="max"/>
+    <flow id="guney2_dogu" type="arac" route="r_guney2_dogu" begin="2" end="300" period="10" departLane="best" departSpeed="max"/>
+    <flow id="dogu_guney" type="arac" route="r_dogu_guney" begin="3" end="300" period="10" departLane="best" departSpeed="max"/>
+    <flow id="guney3_dogu" type="arac" route="r_guney3_dogu" begin="3" end="300" period="10" departLane="best" departSpeed="max"/>
+    <flow id="bati_guney" type="arac" route="r_bati_guney" begin="4" end="300" period="12" departLane="best" departSpeed="max"/>
+    <flow id="dogu_guney2" type="arac" route="r_dogu_guney2" begin="4" end="300" period="12" departLane="best" departSpeed="max"/>
+    <flow id="guney_bati" type="arac" route="r_guney_bati" begin="5" end="300" period="10" departLane="best" departSpeed="max"/>
+    <flow id="dogu_guney3" type="arac" route="r_dogu_guney3" begin="5" end="300" period="12" departLane="best" departSpeed="max"/>
+    <flow id="bati_guney2" type="arac" route="r_bati_guney2" begin="6" end="300" period="12" departLane="best" departSpeed="max"/>
+    <flow id="guney2_bati" type="arac" route="r_guney2_bati" begin="7" end="300" period="10" departLane="best" departSpeed="max"/>
+    <flow id="bati_guney3" type="arac" route="r_bati_guney3" begin="7" end="300" period="12" departLane="best" departSpeed="max"/>
+    <flow id="guney3_bati" type="arac" route="r_guney3_bati" begin="8" end="300" period="10" departLane="best" departSpeed="max"/>
+</routes>

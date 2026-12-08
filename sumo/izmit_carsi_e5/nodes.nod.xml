@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nodes>
+    <!-- Turuncu ana yol (batı -> doğu): American Life -> Yeni Cuma Işık -> Emniyet -> Adliye Parkı -->
+    <node id="n_bati" x="0.00" y="0.00" type="priority"/>
+    <node id="n_k1" x="200.00" y="8.00" type="traffic_light"/>
+    <node id="n_isik" x="480.00" y="19.20" type="traffic_light"/>
+    <node id="n_k2_katilim" x="815.00" y="32.60" type="traffic_light"/>
+    <node id="n_k2" x="850.00" y="34.00" type="traffic_light"/>
+    <node id="n_k3_katilim" x="1350.00" y="54.00" type="traffic_light"/>
+    <node id="n_k3" x="1400.00" y="56.00" type="traffic_light"/>
+    <node id="n_k3_dogu_ayrim" x="1460.00" y="58.40" type="priority"/>
+    <node id="n_dogu" x="1650.00" y="66.00" type="priority"/>
+
+    <!-- 1. Kavşak (American Life) kuzey kolu -->
+    <node id="n_kuzey1" x="195.00" y="220.00" type="priority"/>
+
+    <!-- 2. Kavşak (Emniyet) bitişik iki kuzey kolu -->
+    <node id="n_kuzey2_katilim" x="825.00" y="220.00" type="priority"/>
+    <node id="n_kuzey2" x="850.00" y="220.00" type="priority"/>
+
+    <!-- 3. Kavşak (Adliye Parkı) ayrılmış kuzey kolları (arada kaldırım/refüj boşluğu) -->
+    <node id="n_k3_ayrim" x="1393.00" y="115.00" type="priority"/>
+    <node id="n_kuzey3_gelis" x="1393.00" y="220.00" type="priority"/>
+    <node id="n_k3_kuzey_katilim" x="1407.00" y="125.00" type="priority"/>
+    <node id="n_kuzey3_gidis" x="1407.00" y="220.00" type="priority"/>
+</nodes>

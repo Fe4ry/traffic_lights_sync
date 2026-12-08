@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-08T18:48:40.598055+03:00 by Eclipse SUMO netconvert 1.29.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="nodes.nod.xml"/>
+        <edge-files value="edges.edg.xml"/>
+    </input>
+
+    <output>
+        <output-file value="ag.net.xml"/>
+    </output>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+    </junctions>
+
+</netconvertConfiguration>
+-->
+
+<net version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,280.00" convBoundary="0.00,0.00,2200.00,390.00" origBoundary="0.00,-280.00,2200.00,110.00" projParameter="!"/>
+
+    <edge id=":n_isik_0" function="internal">
+        <lane id=":n_isik_0_0" index="0" speed="13.89" length="0.10" shape="1329.76,351.29 1329.76,351.29"/>
+        <lane id=":n_isik_0_1" index="1" speed="13.89" length="0.10" shape="1329.92,348.10 1329.92,348.10"/>
+    </edge>
+    <edge id=":n_isik_2" function="internal">
+        <lane id=":n_isik_2_0" index="0" speed="13.89" length="0.10" shape="1330.24,341.71 1330.24,341.71"/>
+        <lane id=":n_isik_2_1" index="1" speed="13.89" length="0.10" shape="1330.08,344.90 1330.08,344.90"/>
+    </edge>
+    <edge id=":n_kavsak_0" function="internal">
+        <lane id=":n_kavsak_0_0" index="0" speed="13.89" length="20.89" shape="389.44,304.28 368.58,303.23"/>
+        <lane id=":n_kavsak_0_1" index="1" speed="13.89" length="20.89" shape="389.60,301.08 368.74,300.04"/>
+    </edge>
+    <edge id=":n_kavsak_2" function="internal">
+        <lane id=":n_kavsak_2_0" index="0" speed="9.77" length="4.55" shape="389.60,301.08 385.14,300.15"/>
+    </edge>
+    <edge id=":n_kavsak_9" function="internal">
+        <lane id=":n_kavsak_9_0" index="0" speed="9.77" length="15.20" shape="385.14,300.15 384.69,300.05 381.06,297.52 378.72,293.48 377.66,287.94"/>
+    </edge>
+    <edge id=":n_kavsak_3" function="internal">
+        <lane id=":n_kavsak_3_0" index="0" speed="7.20" length="10.30" shape="384.04,287.51 384.58,290.55 385.74,292.76 387.52,294.14 389.92,294.69"/>
+        <lane id=":n_kavsak_3_1" index="1" speed="8.59" length="15.02" shape="380.85,287.72 381.65,292.01 383.40,295.14 386.11,297.10 389.76,297.89"/>
+    </edge>
+    <edge id=":n_kavsak_5" function="internal">
+        <lane id=":n_kavsak_5_0" index="0" speed="9.09" length="20.27" shape="380.85,287.72 380.42,293.35 378.26,297.28 374.36,299.51 368.74,300.04"/>
+    </edge>
+    <edge id=":n_kavsak_6" function="internal">
+        <lane id=":n_kavsak_6_0" index="0" speed="6.27" length="9.04" shape="369.06,293.65 371.57,293.41 373.31,292.42 374.27,290.66 374.46,288.15"/>
+    </edge>
+    <edge id=":n_kavsak_7" function="internal">
+        <lane id=":n_kavsak_7_0" index="0" speed="13.89" length="20.89" shape="369.06,293.65 389.92,294.69"/>
+        <lane id=":n_kavsak_7_1" index="1" speed="13.89" length="20.89" shape="368.90,296.84 389.76,297.89"/>
+    </edge>
+    <edge id=":n_kavsak2_0" function="internal">
+        <lane id=":n_kavsak2_0_0" index="0" speed="13.89" length="20.89" shape="989.44,334.28 968.58,333.23"/>
+        <lane id=":n_kavsak2_0_1" index="1" speed="13.89" length="20.89" shape="989.60,331.08 968.74,330.04"/>
+    </edge>
+    <edge id=":n_kavsak2_2" function="internal">
+        <lane id=":n_kavsak2_2_0" index="0" speed="9.77" length="4.55" shape="989.60,331.08 985.14,330.15"/>
+    </edge>
+    <edge id=":n_kavsak2_9" function="internal">
+        <lane id=":n_kavsak2_9_0" index="0" speed="9.77" length="15.20" shape="985.14,330.15 984.69,330.05 981.06,327.52 978.72,323.48 977.66,317.94"/>
+    </edge>
+    <edge id=":n_kavsak2_3" function="internal">
+        <lane id=":n_kavsak2_3_0" index="0" speed="7.20" length="10.30" shape="984.04,317.51 984.58,320.55 985.74,322.76 987.52,324.14 989.92,324.69"/>
+        <lane id=":n_kavsak2_3_1" index="1" speed="8.59" length="15.02" shape="980.85,317.72 981.65,322.01 983.40,325.14 986.11,327.10 989.76,327.89"/>
+    </edge>
+    <edge id=":n_kavsak2_5" function="internal">
+        <lane id=":n_kavsak2_5_0" index="0" speed="9.09" length="20.27" shape="980.85,317.72 980.42,323.35 978.26,327.28 974.36,329.51 968.74,330.04"/>
+    </edge>
+    <edge id=":n_kavsak2_6" function="internal">
+        <lane id=":n_kavsak2_6_0" index="0" speed="6.27" length="9.04" shape="969.06,323.65 971.57,323.41 973.31,322.42 974.27,320.66 974.46,318.15"/>
+    </edge>
+    <edge id=":n_kavsak2_7" function="internal">
+        <lane id=":n_kavsak2_7_0" index="0" speed="13.89" length="20.89" shape="969.06,323.65 989.92,324.69"/>
+        <lane id=":n_kavsak2_7_1" index="1" speed="13.89" length="20.89" shape="968.90,326.84 989.76,327.89"/>
+    </edge>
+    <edge id=":n_kavsak3_0" function="internal">
+        <lane id=":n_kavsak3_0_0" index="0" speed="13.89" length="20.89" shape="1689.44,369.28 1668.58,368.23"/>
+        <lane id=":n_kavsak3_0_1" index="1" speed="13.89" length="20.89" shape="1689.60,366.08 1668.74,365.04"/>
+    </edge>
+    <edge id=":n_kavsak3_2" function="internal">
+        <lane id=":n_kavsak3_2_0" index="0" speed="9.77" length="4.55" shape="1689.60,366.08 1685.14,365.15"/>
+    </edge>
+    <edge id=":n_kavsak3_9" function="internal">
+        <lane id=":n_kavsak3_9_0" index="0" speed="9.77" length="15.20" shape="1685.14,365.15 1684.69,365.05 1681.06,362.52 1678.72,358.48 1677.66,352.94"/>
+    </edge>
+    <edge id=":n_kavsak3_3" function="internal">
+        <lane id=":n_kavsak3_3_0" index="0" speed="7.20" length="10.30" shape="1684.04,352.51 1684.58,355.55 1685.74,357.76 1687.52,359.14 1689.92,359.69"/>
+        <lane id=":n_kavsak3_3_1" index="1" speed="8.59" length="15.02" shape="1680.85,352.72 1681.65,357.01 1683.40,360.14 1686.11,362.10 1689.76,362.89"/>
+    </edge>
+    <edge id=":n_kavsak3_5" function="internal">
+        <lane id=":n_kavsak3_5_0" index="0" speed="9.09" length="20.27" shape="1680.85,352.72 1680.42,358.35 1678.26,362.28 1674.36,364.51 1668.74,365.04"/>
+    </edge>
+    <edge id=":n_kavsak3_6" function="internal">
+        <lane id=":n_kavsak3_6_0" index="0" speed="6.27" length="9.04" shape="1669.06,358.65 1671.57,358.41 1673.31,357.42 1674.27,355.66 1674.46,353.15"/>
+    </edge>
+    <edge id=":n_kavsak3_7" function="internal">
+        <lane id=":n_kavsak3_7_0" index="0" speed="13.89" length="20.89" shape="1669.06,358.65 1689.92,359.69"/>
+        <lane id=":n_kavsak3_7_1" index="1" speed="13.89" length="20.89" shape="1668.90,361.84 1689.76,362.89"/>
+    </edge>
+
+    <edge id="salim_b2k" from="n_bati" to="n_kavsak" priority="2">
+        <lane id="salim_b2k_0" index="0" speed="13.89" length="369.28" shape="0.24,275.21 369.06,293.65"/>
+        <lane id="salim_b2k_1" index="1" speed="13.89" length="369.28" shape="0.08,278.40 368.90,296.84"/>
+    </edge>
+    <edge id="salim_d_k3" from="n_dogu" to="n_kavsak3" priority="2">
+        <lane id="salim_d_k3_0" index="0" speed="13.89" length="510.96" shape="2199.76,394.79 1689.44,369.28"/>
+        <lane id="salim_d_k3_1" index="1" speed="13.89" length="510.96" shape="2199.92,391.60 1689.60,366.08"/>
+    </edge>
+    <edge id="salim_isik_k2" from="n_isik" to="n_kavsak2" priority="2">
+        <lane id="salim_isik_k2_0" index="0" speed="13.89" length="340.74" shape="1329.76,351.29 989.44,334.28"/>
+        <lane id="salim_isik_k2_1" index="1" speed="13.89" length="340.74" shape="1329.92,348.10 989.60,331.08"/>
+    </edge>
+    <edge id="salim_isik_k3" from="n_isik" to="n_kavsak3" priority="2">
+        <lane id="salim_isik_k3_0" index="0" speed="13.89" length="339.24" shape="1330.24,341.71 1669.06,358.65"/>
+        <lane id="salim_isik_k3_1" index="1" speed="13.89" length="339.24" shape="1330.08,344.90 1668.90,361.84"/>
+    </edge>
+    <edge id="salim_k1_k2" from="n_kavsak" to="n_kavsak2" priority="2">
+        <lane id="salim_k1_k2_0" index="0" speed="13.89" length="579.86" shape="389.92,294.69 969.06,323.65"/>
+        <lane id="salim_k1_k2_1" index="1" speed="13.89" length="579.86" shape="389.76,297.89 968.90,326.84"/>
+    </edge>
+    <edge id="salim_k2_isik" from="n_kavsak2" to="n_isik" priority="2">
+        <lane id="salim_k2_isik_0" index="0" speed="13.89" length="340.74" shape="989.92,324.69 1330.24,341.71"/>
+        <lane id="salim_k2_isik_1" index="1" speed="13.89" length="340.74" shape="989.76,327.89 1330.08,344.90"/>
+    </edge>
+    <edge id="salim_k2_k1" from="n_kavsak2" to="n_kavsak" priority="2">
+        <lane id="salim_k2_k1_0" index="0" speed="13.89" length="579.86" shape="968.58,333.23 389.44,304.28"/>
+        <lane id="salim_k2_k1_1" index="1" speed="13.89" length="579.86" shape="968.74,330.04 389.60,301.08"/>
+    </edge>
+    <edge id="salim_k2b" from="n_kavsak" to="n_bati" priority="2">
+        <lane id="salim_k2b_0" index="0" speed="13.89" length="369.28" shape="368.58,303.23 -0.24,284.79"/>
+        <lane id="salim_k2b_1" index="1" speed="13.89" length="369.28" shape="368.74,300.04 -0.08,281.60"/>
+    </edge>
+    <edge id="salim_k3_d" from="n_kavsak3" to="n_dogu" priority="2">
+        <lane id="salim_k3_d_0" index="0" speed="13.89" length="510.96" shape="1689.92,359.69 2200.24,385.21"/>
+        <lane id="salim_k3_d_1" index="1" speed="13.89" length="510.96" shape="1689.76,362.89 2200.08,388.40"/>
+    </edge>
+    <edge id="salim_k3_isik" from="n_kavsak3" to="n_isik" priority="2">
+        <lane id="salim_k3_isik_0" index="0" speed="13.89" length="339.24" shape="1668.58,368.23 1329.76,351.29"/>
+        <lane id="salim_k3_isik_1" index="1" speed="13.89" length="339.24" shape="1668.74,365.04 1329.92,348.10"/>
+    </edge>
+    <edge id="yan2_g2k" from="n_guney2" to="n_kavsak2" priority="1">
+        <lane id="yan2_g2k_0" index="0" speed="13.89" length="288.47" shape="964.79,29.68 984.04,317.51"/>
+        <lane id="yan2_g2k_1" index="1" speed="13.89" length="288.47" shape="961.60,29.89 980.85,317.72"/>
+    </edge>
+    <edge id="yan2_k2g" from="n_kavsak2" to="n_guney2" priority="1">
+        <lane id="yan2_k2g_0" index="0" speed="13.89" length="288.47" shape="974.46,318.15 955.21,30.32"/>
+        <lane id="yan2_k2g_1" index="1" speed="13.89" length="288.47" shape="977.66,317.94 958.40,30.11"/>
+    </edge>
+    <edge id="yan3_g2k" from="n_guney3" to="n_kavsak3" priority="1">
+        <lane id="yan3_g2k_0" index="0" speed="13.89" length="288.47" shape="1664.79,64.68 1684.04,352.51"/>
+        <lane id="yan3_g2k_1" index="1" speed="13.89" length="288.47" shape="1661.60,64.89 1680.85,352.72"/>
+    </edge>
+    <edge id="yan3_k2g" from="n_kavsak3" to="n_guney3" priority="1">
+        <lane id="yan3_k2g_0" index="0" speed="13.89" length="288.47" shape="1674.46,353.15 1655.21,65.32"/>
+        <lane id="yan3_k2g_1" index="1" speed="13.89" length="288.47" shape="1677.66,352.94 1658.40,65.11"/>
+    </edge>
+    <edge id="yan_g2k" from="n_guney" to="n_kavsak" priority="1">
+        <lane id="yan_g2k_0" index="0" speed="13.89" length="288.47" shape="364.79,-0.32 384.04,287.51"/>
+        <lane id="yan_g2k_1" index="1" speed="13.89" length="288.47" shape="361.60,-0.11 380.85,287.72"/>
+    </edge>
+    <edge id="yan_k2g" from="n_kavsak" to="n_guney" priority="1">
+        <lane id="yan_k2g_0" index="0" speed="13.89" length="288.47" shape="374.46,288.15 355.21,0.32"/>
+        <lane id="yan_k2g_1" index="1" speed="13.89" length="288.47" shape="377.66,287.94 358.40,0.11"/>
+    </edge>
+
+    <tlLogic id="n_isik" type="static" programID="0" offset="0">
+        <phase duration="82" state="GGGG"/>
+        <phase duration="3"  state="yyyy"/>
+        <phase duration="5"  state="rrrr"/>
+    </tlLogic>
+    <tlLogic id="n_kavsak" type="static" programID="0" offset="0">
+        <phase duration="42" state="GGgrrrGGG"/>
+        <phase duration="3"  state="yyyrrrGyy"/>
+        <phase duration="42" state="rrrGGGGrr"/>
+        <phase duration="3"  state="rrryyyGrr"/>
+    </tlLogic>
+    <tlLogic id="n_kavsak2" type="static" programID="0" offset="0">
+        <phase duration="42" state="GGgrrrGGG"/>
+        <phase duration="3"  state="yyyrrrGyy"/>
+        <phase duration="42" state="rrrGGGGrr"/>
+        <phase duration="3"  state="rrryyyGrr"/>
+    </tlLogic>
+    <tlLogic id="n_kavsak3" type="static" programID="0" offset="0">
+        <phase duration="42" state="GGgrrrGGG"/>
+        <phase duration="3"  state="yyyrrrGyy"/>
+        <phase duration="42" state="rrrGGGGrr"/>
+        <phase duration="3"  state="rrryyyGrr"/>
+    </tlLogic>
+
+    <junction id="n_bati" type="dead_end" x="0.00" y="280.00" incLanes="salim_k2b_0 salim_k2b_1" intLanes="" shape="-0.00,280.00 -0.32,286.39 -0.00,280.00"/>
+    <junction id="n_dogu" type="dead_end" x="2200.00" y="390.00" incLanes="salim_k3_d_0 salim_k3_d_1" intLanes="" shape="2200.00,390.00 2200.32,383.61 2200.00,390.00"/>
+    <junction id="n_guney" type="dead_end" x="360.00" y="0.00" incLanes="yan_k2g_0 yan_k2g_1" intLanes="" shape="360.00,0.00 353.61,0.43 360.00,0.00"/>
+    <junction id="n_guney2" type="dead_end" x="960.00" y="30.00" incLanes="yan2_k2g_0 yan2_k2g_1" intLanes="" shape="960.00,30.00 953.61,30.43 960.00,30.00"/>
+    <junction id="n_guney3" type="dead_end" x="1660.00" y="65.00" incLanes="yan3_k2g_0 yan3_k2g_1" intLanes="" shape="1660.00,65.00 1653.61,65.43 1660.00,65.00"/>
+    <junction id="n_isik" type="traffic_light" x="1330.00" y="346.50" incLanes="salim_k3_isik_0 salim_k3_isik_1 salim_k2_isik_0 salim_k2_isik_1" intLanes=":n_isik_0_0 :n_isik_0_1 :n_isik_2_0 :n_isik_2_1" shape="1329.68,352.89 1330.32,340.11 1329.68,352.89">
+        <request index="0" response="0000" foes="0000" cont="0"/>
+        <request index="1" response="0000" foes="0000" cont="0"/>
+        <request index="2" response="0000" foes="0000" cont="0"/>
+        <request index="3" response="0000" foes="0000" cont="0"/>
+    </junction>
+    <junction id="n_kavsak" type="traffic_light" x="380.00" y="299.00" incLanes="salim_k2_k1_0 salim_k2_k1_1 yan_g2k_0 yan_g2k_1 salim_b2k_0 salim_b2k_1" intLanes=":n_kavsak_0_0 :n_kavsak_0_1 :n_kavsak_9_0 :n_kavsak_3_0 :n_kavsak_3_1 :n_kavsak_5_0 :n_kavsak_6_0 :n_kavsak_7_0 :n_kavsak_7_1" shape="389.36,305.88 390.00,293.09 387.74,292.37 386.91,291.57 386.29,290.47 385.86,289.09 385.64,287.40 372.87,288.26 372.57,290.45 372.07,291.20 371.33,291.72 370.35,292.00 369.14,292.05 368.50,304.83">
+        <request index="0" response="000000000" foes="000100000" cont="0"/>
+        <request index="1" response="000000000" foes="000100000" cont="0"/>
+        <request index="2" response="110000000" foes="110100000" cont="1"/>
+        <request index="3" response="110000000" foes="110000000" cont="0"/>
+        <request index="4" response="110000000" foes="110000000" cont="0"/>
+        <request index="5" response="110000111" foes="110000111" cont="0"/>
+        <request index="6" response="000000000" foes="000000000" cont="0"/>
+        <request index="7" response="000000000" foes="000111100" cont="0"/>
+        <request index="8" response="000000000" foes="000111100" cont="0"/>
+    </junction>
+    <junction id="n_kavsak2" type="traffic_light" x="980.00" y="329.00" incLanes="salim_isik_k2_0 salim_isik_k2_1 yan2_g2k_0 yan2_g2k_1 salim_k1_k2_0 salim_k1_k2_1" intLanes=":n_kavsak2_0_0 :n_kavsak2_0_1 :n_kavsak2_9_0 :n_kavsak2_3_0 :n_kavsak2_3_1 :n_kavsak2_5_0 :n_kavsak2_6_0 :n_kavsak2_7_0 :n_kavsak2_7_1" shape="989.36,335.88 990.00,323.09 987.74,322.37 986.91,321.57 986.29,320.47 985.86,319.09 985.64,317.40 972.87,318.26 972.57,320.45 972.07,321.20 971.33,321.72 970.35,322.00 969.14,322.05 968.50,334.83">
+        <request index="0" response="000000000" foes="000100000" cont="0"/>
+        <request index="1" response="000000000" foes="000100000" cont="0"/>
+        <request index="2" response="110000000" foes="110100000" cont="1"/>
+        <request index="3" response="110000000" foes="110000000" cont="0"/>
+        <request index="4" response="110000000" foes="110000000" cont="0"/>
+        <request index="5" response="110000111" foes="110000111" cont="0"/>
+        <request index="6" response="000000000" foes="000000000" cont="0"/>
+        <request index="7" response="000000000" foes="000111100" cont="0"/>
+        <request index="8" response="000000000" foes="000111100" cont="0"/>
+    </junction>
+    <junction id="n_kavsak3" type="traffic_light" x="1680.00" y="364.00" incLanes="salim_d_k3_0 salim_d_k3_1 yan3_g2k_0 yan3_g2k_1 salim_isik_k3_0 salim_isik_k3_1" intLanes=":n_kavsak3_0_0 :n_kavsak3_0_1 :n_kavsak3_9_0 :n_kavsak3_3_0 :n_kavsak3_3_1 :n_kavsak3_5_0 :n_kavsak3_6_0 :n_kavsak3_7_0 :n_kavsak3_7_1" shape="1689.36,370.88 1690.00,358.09 1687.74,357.37 1686.91,356.57 1686.29,355.47 1685.86,354.09 1685.64,352.40 1672.87,353.26 1672.57,355.45 1672.07,356.20 1671.33,356.72 1670.35,357.00 1669.14,357.05 1668.50,369.83">
+        <request index="0" response="000000000" foes="000100000" cont="0"/>
+        <request index="1" response="000000000" foes="000100000" cont="0"/>
+        <request index="2" response="110000000" foes="110100000" cont="1"/>
+        <request index="3" response="110000000" foes="110000000" cont="0"/>
+        <request index="4" response="110000000" foes="110000000" cont="0"/>
+        <request index="5" response="110000111" foes="110000111" cont="0"/>
+        <request index="6" response="000000000" foes="000000000" cont="0"/>
+        <request index="7" response="000000000" foes="000111100" cont="0"/>
+        <request index="8" response="000000000" foes="000111100" cont="0"/>
+    </junction>
+
+    <junction id=":n_kavsak_9_0" type="internal" x="385.14" y="300.15" incLanes=":n_kavsak_2_0 salim_b2k_0 salim_b2k_1" intLanes=":n_kavsak_5_0 :n_kavsak_7_0 :n_kavsak_7_1"/>
+    <junction id=":n_kavsak2_9_0" type="internal" x="985.14" y="330.15" incLanes=":n_kavsak2_2_0 salim_k1_k2_0 salim_k1_k2_1" intLanes=":n_kavsak2_5_0 :n_kavsak2_7_0 :n_kavsak2_7_1"/>
+    <junction id=":n_kavsak3_9_0" type="internal" x="1685.14" y="365.15" incLanes=":n_kavsak3_2_0 salim_isik_k3_0 salim_isik_k3_1" intLanes=":n_kavsak3_5_0 :n_kavsak3_7_0 :n_kavsak3_7_1"/>
+
+    <connection from="salim_b2k" to="yan_k2g" fromLane="0" toLane="0" via=":n_kavsak_6_0" tl="n_kavsak" linkIndex="6" dir="r" state="O"/>
+    <connection from="salim_b2k" to="salim_k1_k2" fromLane="0" toLane="0" via=":n_kavsak_7_0" tl="n_kavsak" linkIndex="7" dir="s" state="O"/>
+    <connection from="salim_b2k" to="salim_k1_k2" fromLane="1" toLane="1" via=":n_kavsak_7_1" tl="n_kavsak" linkIndex="8" dir="s" state="O"/>
+    <connection from="salim_d_k3" to="salim_k3_isik" fromLane="0" toLane="0" via=":n_kavsak3_0_0" tl="n_kavsak3" linkIndex="0" dir="s" state="O"/>
+    <connection from="salim_d_k3" to="salim_k3_isik" fromLane="1" toLane="1" via=":n_kavsak3_0_1" tl="n_kavsak3" linkIndex="1" dir="s" state="O"/>
+    <connection from="salim_d_k3" to="yan3_k2g" fromLane="1" toLane="1" via=":n_kavsak3_2_0" tl="n_kavsak3" linkIndex="2" dir="l" state="o"/>
+    <connection from="salim_isik_k2" to="salim_k2_k1" fromLane="0" toLane="0" via=":n_kavsak2_0_0" tl="n_kavsak2" linkIndex="0" dir="s" state="O"/>
+    <connection from="salim_isik_k2" to="salim_k2_k1" fromLane="1" toLane="1" via=":n_kavsak2_0_1" tl="n_kavsak2" linkIndex="1" dir="s" state="O"/>
+    <connection from="salim_isik_k2" to="yan2_k2g" fromLane="1" toLane="1" via=":n_kavsak2_2_0" tl="n_kavsak2" linkIndex="2" dir="l" state="o"/>
+    <connection from="salim_isik_k3" to="yan3_k2g" fromLane="0" toLane="0" via=":n_kavsak3_6_0" tl="n_kavsak3" linkIndex="6" dir="r" state="O"/>
+    <connection from="salim_isik_k3" to="salim_k3_d" fromLane="0" toLane="0" via=":n_kavsak3_7_0" tl="n_kavsak3" linkIndex="7" dir="s" state="O"/>
+    <connection from="salim_isik_k3" to="salim_k3_d" fromLane="1" toLane="1" via=":n_kavsak3_7_1" tl="n_kavsak3" linkIndex="8" dir="s" state="O"/>
+    <connection from="salim_k1_k2" to="yan2_k2g" fromLane="0" toLane="0" via=":n_kavsak2_6_0" tl="n_kavsak2" linkIndex="6" dir="r" state="O"/>
+    <connection from="salim_k1_k2" to="salim_k2_isik" fromLane="0" toLane="0" via=":n_kavsak2_7_0" tl="n_kavsak2" linkIndex="7" dir="s" state="O"/>
+    <connection from="salim_k1_k2" to="salim_k2_isik" fromLane="1" toLane="1" via=":n_kavsak2_7_1" tl="n_kavsak2" linkIndex="8" dir="s" state="O"/>
+    <connection from="salim_k2_isik" to="salim_isik_k3" fromLane="0" toLane="0" via=":n_isik_2_0" tl="n_isik" linkIndex="2" dir="s" state="O"/>
+    <connection from="salim_k2_isik" to="salim_isik_k3" fromLane="1" toLane="1" via=":n_isik_2_1" tl="n_isik" linkIndex="3" dir="s" state="O"/>
+    <connection from="salim_k2_k1" to="salim_k2b" fromLane="0" toLane="0" via=":n_kavsak_0_0" tl="n_kavsak" linkIndex="0" dir="s" state="O"/>
+    <connection from="salim_k2_k1" to="salim_k2b" fromLane="1" toLane="1" via=":n_kavsak_0_1" tl="n_kavsak" linkIndex="1" dir="s" state="O"/>
+    <connection from="salim_k2_k1" to="yan_k2g" fromLane="1" toLane="1" via=":n_kavsak_2_0" tl="n_kavsak" linkIndex="2" dir="l" state="o"/>
+    <connection from="salim_k3_isik" to="salim_isik_k2" fromLane="0" toLane="0" via=":n_isik_0_0" tl="n_isik" linkIndex="0" dir="s" state="O"/>
+    <connection from="salim_k3_isik" to="salim_isik_k2" fromLane="1" toLane="1" via=":n_isik_0_1" tl="n_isik" linkIndex="1" dir="s" state="O"/>
+    <connection from="yan2_g2k" to="salim_k2_isik" fromLane="0" toLane="0" via=":n_kavsak2_3_0" tl="n_kavsak2" linkIndex="3" dir="r" state="o"/>
+    <connection from="yan2_g2k" to="salim_k2_isik" fromLane="1" toLane="1" via=":n_kavsak2_3_1" tl="n_kavsak2" linkIndex="4" dir="r" state="o"/>
+    <connection from="yan2_g2k" to="salim_k2_k1" fromLane="1" toLane="1" via=":n_kavsak2_5_0" tl="n_kavsak2" linkIndex="5" dir="l" state="o"/>
+    <connection from="yan3_g2k" to="salim_k3_d" fromLane="0" toLane="0" via=":n_kavsak3_3_0" tl="n_kavsak3" linkIndex="3" dir="r" state="o"/>
+    <connection from="yan3_g2k" to="salim_k3_d" fromLane="1" toLane="1" via=":n_kavsak3_3_1" tl="n_kavsak3" linkIndex="4" dir="r" state="o"/>
+    <connection from="yan3_g2k" to="salim_k3_isik" fromLane="1" toLane="1" via=":n_kavsak3_5_0" tl="n_kavsak3" linkIndex="5" dir="l" state="o"/>
+    <connection from="yan_g2k" to="salim_k1_k2" fromLane="0" toLane="0" via=":n_kavsak_3_0" tl="n_kavsak" linkIndex="3" dir="r" state="o"/>
+    <connection from="yan_g2k" to="salim_k1_k2" fromLane="1" toLane="1" via=":n_kavsak_3_1" tl="n_kavsak" linkIndex="4" dir="r" state="o"/>
+    <connection from="yan_g2k" to="salim_k2b" fromLane="1" toLane="1" via=":n_kavsak_5_0" tl="n_kavsak" linkIndex="5" dir="l" state="o"/>
+
+    <connection from=":n_isik_0" to="salim_isik_k2" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_isik_0" to="salim_isik_k2" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_isik_2" to="salim_isik_k3" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_isik_2" to="salim_isik_k3" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_kavsak_0" to="salim_k2b" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_kavsak_0" to="salim_k2b" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_kavsak_2" to="yan_k2g" fromLane="0" toLane="1" via=":n_kavsak_9_0" dir="l" state="m"/>
+    <connection from=":n_kavsak_9" to="yan_k2g" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":n_kavsak_3" to="salim_k1_k2" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":n_kavsak_3" to="salim_k1_k2" fromLane="1" toLane="1" dir="r" state="M"/>
+    <connection from=":n_kavsak_5" to="salim_k2b" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":n_kavsak_6" to="yan_k2g" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":n_kavsak_7" to="salim_k1_k2" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_kavsak_7" to="salim_k1_k2" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_kavsak2_0" to="salim_k2_k1" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_kavsak2_0" to="salim_k2_k1" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_kavsak2_2" to="yan2_k2g" fromLane="0" toLane="1" via=":n_kavsak2_9_0" dir="l" state="m"/>
+    <connection from=":n_kavsak2_9" to="yan2_k2g" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":n_kavsak2_3" to="salim_k2_isik" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":n_kavsak2_3" to="salim_k2_isik" fromLane="1" toLane="1" dir="r" state="M"/>
+    <connection from=":n_kavsak2_5" to="salim_k2_k1" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":n_kavsak2_6" to="yan2_k2g" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":n_kavsak2_7" to="salim_k2_isik" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_kavsak2_7" to="salim_k2_isik" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_kavsak3_0" to="salim_k3_isik" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_kavsak3_0" to="salim_k3_isik" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":n_kavsak3_2" to="yan3_k2g" fromLane="0" toLane="1" via=":n_kavsak3_9_0" dir="l" state="m"/>
+    <connection from=":n_kavsak3_9" to="yan3_k2g" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":n_kavsak3_3" to="salim_k3_d" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":n_kavsak3_3" to="salim_k3_d" fromLane="1" toLane="1" dir="r" state="M"/>
+    <connection from=":n_kavsak3_5" to="salim_k3_isik" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":n_kavsak3_6" to="yan3_k2g" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":n_kavsak3_7" to="salim_k3_d" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":n_kavsak3_7" to="salim_k3_d" fromLane="1" toLane="1" dir="s" state="M"/>
+
+</net>

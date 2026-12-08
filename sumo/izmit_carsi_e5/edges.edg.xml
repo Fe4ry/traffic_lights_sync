@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<edges>
+    <!-- Turuncu ana yol: doğuya gidiş (2 şerit, 50 km/h) -->
+    <edge id="ana_b_k1" from="n_bati" to="n_k1" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_k1_isik" from="n_k1" to="n_isik" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_isik_k2" from="n_isik" to="n_k2" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_k2_k3" from="n_k2" to="n_k3" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_k3_dogu_ayrim" from="n_k3" to="n_k3_dogu_ayrim" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_dogu_ayrim_d" from="n_k3_dogu_ayrim" to="n_dogu" numLanes="2" speed="13.89" priority="2"/>
+
+    <!-- Turuncu ana yol: batıya gidiş (2 şerit, 50 km/h) -->
+    <edge id="ana_d_dogu_ayrim" from="n_dogu" to="n_k3_dogu_ayrim" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_dogu_ayrim_k3" from="n_k3_dogu_ayrim" to="n_k3" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_k3_katilim3" from="n_k3" to="n_k3_katilim" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_katilim3_k2" from="n_k3_katilim" to="n_k2" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_k2_katilim2" from="n_k2" to="n_k2_katilim" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_katilim2_isik" from="n_k2_katilim" to="n_isik" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_isik_k1" from="n_isik" to="n_k1" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="ana_k1_b" from="n_k1" to="n_bati" numLanes="2" speed="13.89" priority="2"/>
+
+    <!-- 1. Kavşak (American Life): kuzeyden tek yön geliş (batı ve doğu yönüne dönüş) -->
+    <edge id="yan1_n_k1" from="n_kuzey1" to="n_k1" numLanes="2" speed="13.89" priority="1"/>
+
+    <!-- 2. Kavşak (Emniyet): bitişik ayrı katılım sokağı (güneye -> batıya) ve tek şerit kuzeye çıkış -->
+    <edge id="yan2_katilim" from="n_kuzey2_katilim" to="n_k2_katilim" numLanes="1" speed="8.33" priority="1"/>
+    <edge id="yan2_k2_n" from="n_k2" to="n_kuzey2" numLanes="1" speed="13.89" priority="1"/>
+
+    <!-- 3. Kavşak (Adliye Parkı): ayrılmış kuzey kolları (kaldırım/refüj aralıklı), çapraz katılım ve çıkış -->
+    <edge id="yan3_kuzey_gelis" from="n_kuzey3_gelis" to="n_k3_ayrim" numLanes="1" speed="13.89" priority="1"/>
+    <edge id="yan3_katilim" from="n_k3_ayrim" to="n_k3_katilim" numLanes="1" speed="8.33" priority="1"/>
+    <edge id="yan3_orta" from="n_k3_ayrim" to="n_k3" numLanes="1" speed="13.89" priority="1"/>
+    <edge id="yan3_bati_kuzey_capraz" from="n_k3_dogu_ayrim" to="n_k3_kuzey_katilim" numLanes="1" speed="8.33" priority="1"/>
+    <edge id="yan3_k3_n1" from="n_k3" to="n_k3_kuzey_katilim" numLanes="1" speed="13.89" priority="1"/>
+    <edge id="yan3_k3_n2" from="n_k3_kuzey_katilim" to="n_kuzey3_gidis" numLanes="1" speed="13.89" priority="1"/>
+</edges>

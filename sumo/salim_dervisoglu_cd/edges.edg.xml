@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<edges>
+    <!-- Sarı yol: Oramiral Salim Dervişoğlu Caddesi, iki yön, 2 şerit, 50 km/h -->
+    <edge id="salim_b2k" from="n_bati" to="n_kavsak" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_k1_k2" from="n_kavsak" to="n_kavsak2" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_k2_isik" from="n_kavsak2" to="n_isik" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_isik_k3" from="n_isik" to="n_kavsak3" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_k3_d" from="n_kavsak3" to="n_dogu" numLanes="2" speed="13.89" priority="2"/>
+
+    <edge id="salim_d_k3" from="n_dogu" to="n_kavsak3" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_k3_isik" from="n_kavsak3" to="n_isik" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_isik_k2" from="n_isik" to="n_kavsak2" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_k2_k1" from="n_kavsak2" to="n_kavsak" numLanes="2" speed="13.89" priority="2"/>
+    <edge id="salim_k2b" from="n_kavsak" to="n_bati" numLanes="2" speed="13.89" priority="2"/>
+
+    <!-- Sarı yolla çakışan kavşakların güney kolları -->
+    <edge id="yan_g2k" from="n_guney" to="n_kavsak" numLanes="2" speed="13.89" priority="1"/>
+    <edge id="yan_k2g" from="n_kavsak" to="n_guney" numLanes="2" speed="13.89" priority="1"/>
+
+    <edge id="yan2_g2k" from="n_guney2" to="n_kavsak2" numLanes="2" speed="13.89" priority="1"/>
+    <edge id="yan2_k2g" from="n_kavsak2" to="n_guney2" numLanes="2" speed="13.89" priority="1"/>
+
+    <edge id="yan3_g2k" from="n_guney3" to="n_kavsak3" numLanes="2" speed="13.89" priority="1"/>
+    <edge id="yan3_k2g" from="n_kavsak3" to="n_guney3" numLanes="2" speed="13.89" priority="1"/>
+</edges>
