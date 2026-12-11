@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="koridor.net.xml"/>
+        <route-files value="senaryo_orta.rou.xml"/>
+        <additional-files value="tls_plans.add.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+        <step-length value="1.0"/>
+    </time>
+</configuration>
