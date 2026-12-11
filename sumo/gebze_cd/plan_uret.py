@@ -35,11 +35,16 @@ for tl in net_root.findall("tlLogic"):
         yesil_sirasi = 0
         for faz in fazlar:
             state = faz.get("state", "")
+            orijinal_sure = float(faz.get("duration", "0"))
+
             if "y" in state.lower():
                 dur = sureler["sari"]
             elif "g" in state.lower():
-                dur = sureler["ana"] if yesil_sirasi == 0 else sureler["yan"]
-                yesil_sirasi += 1
+                if orijinal_sure <= 10:
+                    dur = str(int(orijinal_sure))
+                else:
+                    dur = sureler["ana"] if yesil_sirasi == 0 else sureler["yan"]
+                    yesil_sirasi += 1
             else:
                 dur = faz.get("duration", "5")
 
@@ -52,4 +57,4 @@ ET.indent(add_root, space="    ")
 ET.ElementTree(add_root).write(out_file, encoding="utf-8", xml_declaration=True)
 
 print("Bulunan kavsaklar:", sorted(bulunan_tls))
-print(f"Basarili! {out_file} dosyasi olusturuldu.")
+print(f"Basarili! {out_file} dosyasi guncellendi.")
