@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+    <!-- Ara Isik (n_isik): yan yol yok, ana yol yesil fazlari -->
+    <tlLogic id="n_isik" type="static" programID="dengeli" offset="0">
+        <phase duration="82" state="GGGG"/>
+        <phase duration="3"  state="yyyy"/>
+        <phase duration="5"  state="rrrr"/>
+    </tlLogic>
+    <tlLogic id="n_isik" type="static" programID="ana_cadde" offset="0">
+        <phase duration="85" state="GGGG"/>
+        <phase duration="3"  state="yyyy"/>
+        <phase duration="2"  state="rrrr"/>
+    </tlLogic>
+    <tlLogic id="n_isik" type="static" programID="yan_yol" offset="0">
+        <phase duration="82" state="GGGG"/>
+        <phase duration="3"  state="yyyy"/>
+        <phase duration="5"  state="rrrr"/>
+    </tlLogic>
+
+    <!-- 1. Kavsak (n_k1 - American Life): faz 0 ana yol, faz 2 kuzey yan kol -->
+    <tlLogic id="n_k1" type="static" programID="dengeli" offset="0">
+        <phase duration="35" state="GGGGrr"/>
+        <phase duration="4"  state="yyyyrr"/>
+        <phase duration="25" state="rrrrGG"/>
+        <phase duration="4"  state="rrrryy"/>
+    </tlLogic>
+    <tlLogic id="n_k1" type="static" programID="ana_cadde" offset="0">
+        <phase duration="55" state="GGGGrr"/>
+        <phase duration="4"  state="yyyyrr"/>
+        <phase duration="15" state="rrrrGG"/>
+        <phase duration="4"  state="rrrryy"/>
+    </tlLogic>
+    <tlLogic id="n_k1" type="static" programID="yan_yol" offset="0">
+        <phase duration="25" state="GGGGrr"/>
+        <phase duration="4"  state="yyyyrr"/>
+        <phase duration="35" state="rrrrGG"/>
+        <phase duration="4"  state="rrrryy"/>
+    </tlLogic>
+
+    <!-- 2. Kavsak (n_k2 - Emniyet): yan yol girisi yok -->
+    <tlLogic id="n_k2" type="static" programID="dengeli" offset="0">
+        <phase duration="82" state="GGGGGg"/>
+        <phase duration="3"  state="yyyyyy"/>
+        <phase duration="5"  state="rrrrrr"/>
+    </tlLogic>
+    <tlLogic id="n_k2" type="static" programID="ana_cadde" offset="0">
+        <phase duration="85" state="GGGGGg"/>
+        <phase duration="3"  state="yyyyyy"/>
+        <phase duration="2"  state="rrrrrr"/>
+    </tlLogic>
+    <tlLogic id="n_k2" type="static" programID="yan_yol" offset="0">
+        <phase duration="82" state="GGGGGg"/>
+        <phase duration="3"  state="yyyyyy"/>
+        <phase duration="5"  state="rrrrrr"/>
+    </tlLogic>
+
+    <!-- 2. Kavsak Katilim (n_k2_katilim): faz 0 yan2_katilim, faz 2 ana_k2_katilim2 -->
+    <tlLogic id="n_k2_katilim" type="static" programID="dengeli" offset="0">
+        <phase duration="25" state="Grr"/>
+        <phase duration="4"  state="yrr"/>
+        <phase duration="35" state="rGG"/>
+        <phase duration="4"  state="ryy"/>
+    </tlLogic>
+    <tlLogic id="n_k2_katilim" type="static" programID="ana_cadde" offset="0">
+        <phase duration="15" state="Grr"/>
+        <phase duration="4"  state="yrr"/>
+        <phase duration="55" state="rGG"/>
+        <phase duration="4"  state="ryy"/>
+    </tlLogic>
+    <tlLogic id="n_k2_katilim" type="static" programID="yan_yol" offset="0">
+        <phase duration="35" state="Grr"/>
+        <phase duration="4"  state="yrr"/>
+        <phase duration="25" state="rGG"/>
+        <phase duration="4"  state="ryy"/>
+    </tlLogic>
+
+    <!-- 3. Kavsak (n_k3 - Adliye Parki): faz 0 ana yol, faz 2 yan3_orta -->
+    <tlLogic id="n_k3" type="static" programID="dengeli" offset="0">
+        <phase duration="35" state="GGGGgr"/>
+        <phase duration="4"  state="yyyyyr"/>
+        <phase duration="25" state="rrrrrG"/>
+        <phase duration="4"  state="rrrrry"/>
+    </tlLogic>
+    <tlLogic id="n_k3" type="static" programID="ana_cadde" offset="0">
+        <phase duration="55" state="GGGGgr"/>
+        <phase duration="4"  state="yyyyyr"/>
+        <phase duration="15" state="rrrrrG"/>
+        <phase duration="4"  state="rrrrry"/>
+    </tlLogic>
+    <tlLogic id="n_k3" type="static" programID="yan_yol" offset="0">
+        <phase duration="25" state="GGGGgr"/>
+        <phase duration="4"  state="yyyyyr"/>
+        <phase duration="35" state="rrrrrG"/>
+        <phase duration="4"  state="rrrrry"/>
+    </tlLogic>
+
+    <!-- 3. Kavsak Katilim (n_k3_katilim): faz 0 yan3_katilim, faz 2 ana_k3_katilim3 -->
+    <tlLogic id="n_k3_katilim" type="static" programID="dengeli" offset="0">
+        <phase duration="25" state="Grr"/>
+        <phase duration="4"  state="yrr"/>
+        <phase duration="35" state="rGG"/>
+        <phase duration="4"  state="ryy"/>
+    </tlLogic>
+    <tlLogic id="n_k3_katilim" type="static" programID="ana_cadde" offset="0">
+        <phase duration="15" state="Grr"/>
+        <phase duration="4"  state="yrr"/>
+        <phase duration="55" state="rGG"/>
+        <phase duration="4"  state="ryy"/>
+    </tlLogic>
+    <tlLogic id="n_k3_katilim" type="static" programID="yan_yol" offset="0">
+        <phase duration="35" state="Grr"/>
+        <phase duration="4"  state="yrr"/>
+        <phase duration="25" state="rGG"/>
+        <phase duration="4"  state="ryy"/>
+    </tlLogic>
+</additional>

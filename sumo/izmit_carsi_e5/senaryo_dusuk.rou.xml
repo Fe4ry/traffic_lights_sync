@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="arac" accel="2.6" decel="4.5" sigma="0.5" length="5.0" maxSpeed="13.89"/>
+
+    <!-- Ana yol boydan boya rotalar -->
+    <route id="r_dogu_tam" edges="ana_b_k1 ana_k1_isik ana_isik_k2 ana_k2_k3 ana_k3_dogu_ayrim ana_dogu_ayrim_d"/>
+    <route id="r_bati_tam" edges="ana_d_dogu_ayrim ana_dogu_ayrim_k3 ana_k3_katilim3 ana_katilim3_k2 ana_k2_katilim2 ana_katilim2_isik ana_isik_k1 ana_k1_b"/>
+
+    <!-- 1. Kavsak (American Life) rotalari -->
+    <route id="r_k1_yan_bati" edges="yan1_n_k1 ana_k1_b"/>
+    <route id="r_k1_yan_dogu" edges="yan1_n_k1 ana_k1_isik ana_isik_k2 ana_k2_k3 ana_k3_dogu_ayrim ana_dogu_ayrim_d"/>
+
+    <!-- 2. Kavsak (Emniyet) rotalari -->
+    <route id="r_k2_katilim_bati" edges="yan2_katilim ana_katilim2_isik ana_isik_k1 ana_k1_b"/>
+    <route id="r_k2_dogu_sola" edges="ana_b_k1 ana_k1_isik ana_isik_k2 yan2_k2_n"/>
+    <route id="r_k2_bati_saga" edges="ana_d_dogu_ayrim ana_dogu_ayrim_k3 ana_k3_katilim3 ana_katilim3_k2 yan2_k2_n"/>
+
+    <!-- 3. Kavsak (Adliye Parki) rotalari -->
+    <route id="r_k3_dogu_sola" edges="ana_b_k1 ana_k1_isik ana_isik_k2 ana_k2_k3 yan3_k3_n1 yan3_k3_n2"/>
+    <route id="r_k3_bati_saga" edges="ana_d_dogu_ayrim yan3_bati_kuzey_capraz yan3_k3_n2"/>
+    <route id="r_k3_orta_dogu" edges="yan3_kuzey_gelis yan3_orta ana_k3_dogu_ayrim ana_dogu_ayrim_d"/>
+    <route id="r_k3_katilim_bati" edges="yan3_kuzey_gelis yan3_katilim ana_katilim3_k2 ana_k2_katilim2 ana_katilim2_isik ana_isik_k1 ana_k1_b"/>
+
+    <!-- Dusuk yogunluklu akislar (0-3600 sn) -->
+    <flow id="f_dogu_tam" type="arac" route="r_dogu_tam" begin="0" end="3600" period="8" departLane="best" departSpeed="max"/>
+    <flow id="f_bati_tam" type="arac" route="r_bati_tam" begin="1" end="3600" period="8" departLane="best" departSpeed="max"/>
+    <flow id="f_k1_yan_bati" type="arac" route="r_k1_yan_bati" begin="2" end="3600" period="20" departLane="best" departSpeed="max"/>
+    <flow id="f_k1_yan_dogu" type="arac" route="r_k1_yan_dogu" begin="3" end="3600" period="20" departLane="best" departSpeed="max"/>
+    <flow id="f_k2_katilim_bati" type="arac" route="r_k2_katilim_bati" begin="5" end="3600" period="20" departLane="best" departSpeed="max"/>
+    <flow id="f_k2_dogu_sola" type="arac" route="r_k2_dogu_sola" begin="6" end="3600" period="24" departLane="best" departSpeed="max"/>
+    <flow id="f_k2_bati_saga" type="arac" route="r_k2_bati_saga" begin="7" end="3600" period="24" departLane="best" departSpeed="max"/>
+    <flow id="f_k3_dogu_sola" type="arac" route="r_k3_dogu_sola" begin="8" end="3600" period="24" departLane="best" departSpeed="max"/>
+    <flow id="f_k3_bati_saga" type="arac" route="r_k3_bati_saga" begin="9" end="3600" period="24" departLane="best" departSpeed="max"/>
+    <flow id="f_k3_orta_dogu" type="arac" route="r_k3_orta_dogu" begin="10" end="3600" period="20" departLane="best" departSpeed="max"/>
+    <flow id="f_k3_katilim_bati" type="arac" route="r_k3_katilim_bati" begin="11" end="3600" period="20" departLane="best" departSpeed="max"/>
+</routes>
