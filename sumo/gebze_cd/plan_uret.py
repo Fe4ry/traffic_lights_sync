@@ -13,7 +13,7 @@ plan_ayarlari = {
     "ana_cadde": {"ana": "55", "yan": "15", "sari": "4"},
     "yan_yol":   {"ana": "25", "yan": "35", "sari": "4"},
 }
-
+# deneme 123
 bulunan_tls = []
 
 for tl in net_root.findall("tlLogic"):
