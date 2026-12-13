@@ -1,0 +1,10 @@
+corridor_id,mode,scenario,seed,avg_waiting_sec,avg_speed_ms,avg_halting_veh
+gebze_cd,baseline,senaryo_dusuk,42,14.63,11.425,1.929
+gebze_cd,baseline,senaryo_dusuk,100,14.287,11.606,1.882
+gebze_cd,baseline,senaryo_dusuk,2026,14.271,11.515,1.923
+gebze_cd,baseline,senaryo_orta,42,105.63,2.153,12.562
+gebze_cd,baseline,senaryo_orta,100,55.415,3.323,9.509
+gebze_cd,baseline,senaryo_orta,2026,69.787,3.422,9.925
+gebze_cd,baseline,senaryo_yogun,42,117.144,0.981,15.665
+gebze_cd,baseline,senaryo_yogun,100,135.935,0.946,15.451
+gebze_cd,baseline,senaryo_yogun,2026,129.101,0.935,16.148
