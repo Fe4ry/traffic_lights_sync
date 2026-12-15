@@ -46,3 +46,18 @@ CREATE TABLE IF NOT EXISTS traffic_db.signal_commands (
     decision_latency_ms Int64
 ) ENGINE = MergeTree()
 ORDER BY (corridor_id, tls_id, command_timestamp);
+
+CREATE TABLE IF NOT EXISTS traffic_db.simulation_runs (
+    run_id String,
+    corridor_id String,
+    scenario String,
+    run_mode String,
+    seed Int32,
+    duration_sec Float64,
+    total_events UInt32,
+    applied_commands UInt32,
+    avg_waiting_sec Float64,
+    teleport_count UInt32,
+    created_at DateTime DEFAULT now()
+) ENGINE = MergeTree()
+ORDER BY (scenario, run_mode, created_at);

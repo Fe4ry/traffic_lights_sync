@@ -2,6 +2,8 @@ import argparse
 import json
 import os
 import time
+import urllib.request
+import uuid
 import traci
 from kafka import KafkaConsumer, KafkaProducer
 
@@ -9,6 +11,41 @@ from kafka import KafkaConsumer, KafkaProducer
 def load_params(params_path="shared/params.json"):
     with open(params_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def save_run_summary(
+    corridor_id,
+    scenario,
+    run_mode,
+    seed,
+    duration_sec,
+    total_events,
+    applied_commands,
+    avg_waiting_sec,
+    teleport_count=0,
+):
+    row = {
+        "run_id": f"run_{uuid.uuid4().hex[:8]}",
+        "corridor_id": corridor_id,
+        "scenario": scenario,
+        "run_mode": run_mode,
+        "seed": int(seed),
+        "duration_sec": float(duration_sec),
+        "total_events": int(total_events),
+        "applied_commands": int(applied_commands),
+        "avg_waiting_sec": round(float(avg_waiting_sec), 2),
+        "teleport_count": int(teleport_count),
+    }
+    url = "http://localhost:8123/?database=traffic_db&query=INSERT+INTO+simulation_runs+FORMAT+JSONEachRow"
+    req = urllib.request.Request(url, data=json.dumps(row).encode("utf-8"), method="POST")
+    req.add_header("X-ClickHouse-User", "default")
+    req.add_header("X-ClickHouse-Key", "traffic_pass")
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            resp.read()
+        print("[DB] Simülasyon özeti ClickHouse simulation_runs tablosuna kaydedildi.")
+    except Exception as exc:
+        print(f"[DB UYARI] simulation_runs kaydı başarısız: {exc}")
 
 
 def build_sumo_cmd(corridor_cfg, scenario_file, seed, use_gui=False, end_sec=None):
@@ -94,6 +131,7 @@ def main():
     step = 0
     total_events = 0
     applied_commands = 0
+    teleport_count = 0
     wait_samples = []
 
     try:
@@ -101,6 +139,7 @@ def main():
             traci.simulationStep()
             step += 1
             sim_time = float(traci.simulation.getTime())
+            teleport_count += int(traci.simulation.getStartingTeleportNumber())
 
             # 1) Dinamik modda Kafka'dan gelen sinyal planı komutlarını dinle ve uygula
             if consumer is not None:
@@ -182,7 +221,21 @@ def main():
         print(f"Tamamlanan Sure      : {step} sn")
         print(f"Toplam Telemetri     : {total_events} kayit")
         print(f"Uygulanan Plan Deg.  : {applied_commands} komut")
+        print(f"Teleport Sayisi      : {teleport_count} arac")
         print(f"Ortalama Bekleme     : {mean_wait_overall:.2f} sn")
+
+        if not args.no_kafka:
+            save_run_summary(
+                corridor_id=corridor_id,
+                scenario=scenario_name,
+                run_mode=args.mode,
+                seed=args.seed,
+                duration_sec=step,
+                total_events=total_events,
+                applied_commands=applied_commands,
+                avg_waiting_sec=mean_wait_overall,
+                teleport_count=teleport_count,
+            )
 
 
 if __name__ == "__main__":
