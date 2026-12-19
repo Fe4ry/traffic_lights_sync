@@ -14,9 +14,9 @@
     "warmup_sec": 300,
     "seeds": [42, 100, 2026],
     "scenarios": [
-      "senaryo_dusuk.rou.xml",
       "senaryo_orta.rou.xml",
-      "senaryo_yogun.rou.xml"
+      "senaryo_ana_cadde_yogunluk_artisi.rou.xml",
+      "senaryo_yanyol_yogunluk.rou.xml"
     ]
   },
   "corridors": {
@@ -82,7 +82,19 @@
     "halting_per_lane_threshold": 3.5,
     "avg_waiting_sec_threshold": 25.0,
     "consecutive_windows_required": 2,
-    "min_plan_hold_sec": 45
+    "min_plan_hold_sec": 30,
+    "max_priority_sec": 300,
+    "ana_cadde_entry_threshold": 1.75,
+    "ana_cadde_tls_ids": ["TLS_2"],
+    "yan_yol_entry_threshold": 1.25,
+    "ana_relaxed_threshold": 1.35,
+    "yan_to_ana_ratio": 1.25,
+    "yan_yol_tls_ids": ["TLS_1", "TLS_2", "TLS_3"],
+    "scenario_priority_plans": {
+      "senaryo_orta": "yan_yol",
+      "senaryo_ana_cadde_yogunluk_artisi": "yan_yol",
+      "senaryo_yanyol_yogunluk": "ana_cadde"
+    }
   },
   "message_schemas": {
     "raw_event_example": {

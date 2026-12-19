@@ -176,11 +176,11 @@ Bu dosya, `raw_telemetry` sütunlarıyla birebir anahtarlar kullanan tek örnek 
 | [`sumo/gebze_cd/tls_plans.add.xml`](sumo/gebze_cd/tls_plans.add.xml) | `TLS_1`, `TLS_2`, `TLS_3` için üç programın faz tanımları |
 | [`sumo/gebze_cd/plan_uret.py`](sumo/gebze_cd/plan_uret.py) | Ağdaki trafik ışıklarından plan dosyasını otomatik üretir |
 | [`sumo/gebze_cd/kurallar.md`](sumo/gebze_cd/kurallar.md) | SUMO ağ geliştirme, netconvert ve OSM dönüştürme kuralları |
-| [`sumo/gebze_cd/senaryo_dusuk.rou.xml`](sumo/gebze_cd/senaryo_dusuk.rou.xml) | 1.200 araçlık düşük yoğunluk senaryosu |
 | [`sumo/gebze_cd/senaryo_orta.rou.xml`](sumo/gebze_cd/senaryo_orta.rou.xml) | 2.400 araçlık orta yoğunluk senaryosu |
-| [`sumo/gebze_cd/senaryo_yogun.rou.xml`](sumo/gebze_cd/senaryo_yogun.rou.xml) | 5.143 araçlık yoğunluk senaryosu |
+| [`sumo/gebze_cd/senaryo_ana_cadde_yogunluk_artisi.rou.xml`](sumo/gebze_cd/senaryo_ana_cadde_yogunluk_artisi.rou.xml) | Ana cadde 900-2100 sn arası pik trafik senaryosu |
+| [`sumo/gebze_cd/senaryo_yanyol_yogunluk.rou.xml`](sumo/gebze_cd/senaryo_yanyol_yogunluk.rou.xml) | Yan yollar 900-2400 sn arası pik trafik senaryosu |
 
-Gebze senaryoları SUMO `randomTrips.py` ve `duarouter` ile üretilmiş; düşük/orta/yogun senaryolarındaki araç çıkış periyotları sırasıyla 3.0, 1.5 ve 0.7 saniye olarak belirtilmiş.
+Gebze koridorunda varsayılan orta yoğunluk senaryosu korunur. Ana cadde ve yan yol pikleri için iki zaman-değişkenli senaryo eklenmiştir.
 
 ### 4.6 İzmit Çarşı koridoru
 
@@ -193,9 +193,9 @@ Gebze senaryoları SUMO `randomTrips.py` ve `duarouter` ile üretilmiş; düşü
 | [`sumo/izmit_carsi_e5/routes.rou.xml`](sumo/izmit_carsi_e5/routes.rou.xml) | 11 rota ve 11 akış tanımı |
 | [`sumo/izmit_carsi_e5/sumo.sumocfg`](sumo/izmit_carsi_e5/sumo.sumocfg) | Ağ, rota ve sinyal planlarını bağlayan yapılandırma |
 | [`sumo/izmit_carsi_e5/tls_plans.add.xml`](sumo/izmit_carsi_e5/tls_plans.add.xml) | Altı trafik ışığı için dengeli, ana cadde ve yan yol programları |
-| [`sumo/izmit_carsi_e5/senaryo_dusuk.rou.xml`](sumo/izmit_carsi_e5/senaryo_dusuk.rou.xml) | Düşük yoğunluk akış senaryosu |
-| [`sumo/izmit_carsi_e5/senaryo_orta.rou.xml`](sumo/izmit_carsi_e5/senaryo_orta.rou.xml) | Orta yoğunluk akış senaryosu |
-| [`sumo/izmit_carsi_e5/senaryo_yogun.rou.xml`](sumo/izmit_carsi_e5/senaryo_yogun.rou.xml) | Yoğunluk akış senaryosu |
+| İzmit düşük yoğunluk route dosyası | İzmit koridoru düşük yoğunluk akış senaryosu |
+| İzmit orta yoğunluk route dosyası | İzmit koridoru orta yoğunluk akış senaryosu |
+| İzmit yoğunluk route dosyası | İzmit koridoru yoğunluk akış senaryosu |
 
 İzmit senaryoları `routes.rou.xml` ile aynı 11 rota yapısını kullanır; yoğunluk farklılığı flow periyotlarında belirginleşir.
 
