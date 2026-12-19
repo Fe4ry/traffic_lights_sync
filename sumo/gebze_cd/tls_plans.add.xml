@@ -3,27 +3,28 @@
     <tlLogic id="TLS_1" type="static" programID="dengeli" offset="0">
         <phase duration="35" state="GGrrGGGrrrrrr" />
         <phase duration="4" state="yyrryyyrrrrrr" />
-        <phase duration="6" state="rrGGrrrGGrrrr" />
+        <phase duration="15" state="rrGGrrrGGrrrr" />
         <phase duration="4" state="rryyrrryyrrrr" />
         <phase duration="25" state="GrrrrrrrrGGGg" />
         <phase duration="4" state="Grrrrrrrryyyy" />
     </tlLogic>
     <tlLogic id="TLS_1" type="static" programID="ana_cadde" offset="0">
-        <phase duration="55" state="GGrrGGGrrrrrr" />
+        <phase duration="45" state="GGrrGGGrrrrrr" />
         <phase duration="4" state="yyrryyyrrrrrr" />
-        <phase duration="6" state="rrGGrrrGGrrrr" />
+        <phase duration="15" state="rrGGrrrGGrrrr" />
         <phase duration="4" state="rryyrrryyrrrr" />
-        <phase duration="15" state="GrrrrrrrrGGGg" />
+        <phase duration="22" state="GrrrrrrrrGGGg" />
         <phase duration="4" state="Grrrrrrrryyyy" />
     </tlLogic>
     <tlLogic id="TLS_1" type="static" programID="yan_yol" offset="0">
         <phase duration="25" state="GGrrGGGrrrrrr" />
         <phase duration="4" state="yyrryyyrrrrrr" />
-        <phase duration="6" state="rrGGrrrGGrrrr" />
+        <phase duration="18" state="rrGGrrrGGrrrr" />
         <phase duration="4" state="rryyrrryyrrrr" />
         <phase duration="35" state="GrrrrrrrrGGGg" />
         <phase duration="4" state="Grrrrrrrryyyy" />
     </tlLogic>
+
     <tlLogic id="TLS_2" type="static" programID="dengeli" offset="0">
         <phase duration="35" state="GGGrr" />
         <phase duration="4" state="Gyyrr" />
@@ -31,9 +32,9 @@
         <phase duration="4" state="Grryy" />
     </tlLogic>
     <tlLogic id="TLS_2" type="static" programID="ana_cadde" offset="0">
-        <phase duration="55" state="GGGrr" />
+        <phase duration="45" state="GGGrr" />
         <phase duration="4" state="Gyyrr" />
-        <phase duration="15" state="GrrGg" />
+        <phase duration="22" state="GrrGg" />
         <phase duration="4" state="Grryy" />
     </tlLogic>
     <tlLogic id="TLS_2" type="static" programID="yan_yol" offset="0">
@@ -42,20 +43,21 @@
         <phase duration="35" state="GrrGg" />
         <phase duration="4" state="Grryy" />
     </tlLogic>
+
     <tlLogic id="TLS_3" type="static" programID="dengeli" offset="0">
         <phase duration="35" state="GGGgrrrGGggrrr" />
         <phase duration="4" state="yyyyrrryyyyrrr" />
         <phase duration="25" state="rrrrGGrrrrrGrr" />
         <phase duration="4" state="rrrryyrrrrryrr" />
-        <phase duration="6" state="rrrrrrGrrrrrGG" />
+        <phase duration="15" state="rrrrrrGrrrrrGG" />
         <phase duration="4" state="rrrrrryrrrrryy" />
     </tlLogic>
     <tlLogic id="TLS_3" type="static" programID="ana_cadde" offset="0">
-        <phase duration="55" state="GGGgrrrGGggrrr" />
+        <phase duration="45" state="GGGgrrrGGggrrr" />
         <phase duration="4" state="yyyyrrryyyyrrr" />
-        <phase duration="15" state="rrrrGGrrrrrGrr" />
+        <phase duration="22" state="rrrrGGrrrrrGrr" />
         <phase duration="4" state="rrrryyrrrrryrr" />
-        <phase duration="6" state="rrrrrrGrrrrrGG" />
+        <phase duration="15" state="rrrrrrGrrrrrGG" />
         <phase duration="4" state="rrrrrryrrrrryy" />
     </tlLogic>
     <tlLogic id="TLS_3" type="static" programID="yan_yol" offset="0">
@@ -63,7 +65,7 @@
         <phase duration="4" state="yyyyrrryyyyrrr" />
         <phase duration="35" state="rrrrGGrrrrrGrr" />
         <phase duration="4" state="rrrryyrrrrryrr" />
-        <phase duration="6" state="rrrrrrGrrrrrGG" />
+        <phase duration="18" state="rrrrrrGrrrrrGG" />
         <phase duration="4" state="rrrrrryrrrrryy" />
     </tlLogic>
 </additional>

@@ -57,7 +57,17 @@ CREATE TABLE IF NOT EXISTS traffic_db.simulation_runs (
     total_events UInt32,
     applied_commands UInt32,
     avg_waiting_sec Float64,
+    weighted_waiting_sec Float64 DEFAULT 0,
+    warmup_sec UInt32 DEFAULT 0,
+    active_plan String DEFAULT '',
     teleport_count UInt32,
     created_at DateTime DEFAULT now()
 ) ENGINE = MergeTree()
 ORDER BY (scenario, run_mode, created_at);
+
+ALTER TABLE traffic_db.simulation_runs
+    ADD COLUMN IF NOT EXISTS weighted_waiting_sec Float64 DEFAULT 0;
+ALTER TABLE traffic_db.simulation_runs
+    ADD COLUMN IF NOT EXISTS warmup_sec UInt32 DEFAULT 0;
+ALTER TABLE traffic_db.simulation_runs
+    ADD COLUMN IF NOT EXISTS active_plan String DEFAULT '';

@@ -121,6 +121,7 @@ windowed_df = (
         F.window(F.col("event_ts"), win_dur, slide_dur),
         F.col("corridor_id"),
         F.col("run_mode_clean").alias("run_mode"),
+        F.col("scenario_clean").alias("scenario"),
         F.col("tls_id"),
         F.col("road_role"),
     )
@@ -136,6 +137,7 @@ windowed_df = (
     .select(
         "corridor_id",
         "run_mode",
+        "scenario",
         "tls_id",
         "road_role",
         "current_program",
@@ -193,15 +195,22 @@ def process_window_batch(batch_df, batch_id: int):
     for r in rows:
         if r.run_mode != "dynamic":
             continue
-        by_tls.setdefault((r.corridor_id, r.tls_id), {})[r.road_role] = r
+        by_tls.setdefault((r.corridor_id, r.tls_id, r.scenario), {})[r.road_role] = r
 
     req_hits = int(THRESHOLDS["consecutive_windows_required"])
     hold_sim_sec = float(THRESHOLDS["min_plan_hold_sec"])
-    max_priority_sec = 90.0  # Bir öncelikli plan en fazla 90 sim_sn aktif kalabilir
+    max_priority_sec = float(THRESHOLDS.get("max_priority_sec", 300.0))
+    ana_entry_threshold = float(THRESHOLDS.get("ana_cadde_entry_threshold", 1.75))
+    ana_tls_ids = set(THRESHOLDS.get("ana_cadde_tls_ids", ["TLS_2"]))
+    priority_plans = THRESHOLDS.get("scenario_priority_plans", {})
+    yan_entry_threshold = float(THRESHOLDS.get("yan_yol_entry_threshold", 1.25))
+    ana_relaxed_threshold = float(THRESHOLDS.get("ana_relaxed_threshold", 1.35))
+    yan_to_ana_ratio = float(THRESHOLDS.get("yan_to_ana_ratio", 1.25))
+    yan_tls_ids = set(THRESHOLDS.get("yan_yol_tls_ids", ["TLS_1", "TLS_2", "TLS_3"]))
     now_sec = time.time()
     cmd_sql_rows = []
 
-    for (corridor_id, tls_id), roles in by_tls.items():
+    for (corridor_id, tls_id, scenario), roles in by_tls.items():
         ana = roles.get("ana_yol")
         yan = roles.get("yan_yol")
 
@@ -213,43 +222,59 @@ def process_window_batch(batch_df, batch_id: int):
         cur_sim_time = float(ref_row.max_sim_time or 0.0)
         source_ts_ms = int(ref_row.source_ts_ms or int(now_sec * 1000))
 
+        state_key = (corridor_id, tls_id, scenario)
         state = TLS_STATE.setdefault(
-            tls_id,
-            {"last_program": current_prog, "last_change_sim_time": -999.0, "candidate": None, "hits": 0},
+            state_key,
+            {
+                "last_program": current_prog,
+                "last_change_sim_time": -999.0,
+                "last_sim_time": cur_sim_time,
+                "candidate": None,
+                "hits": 0,
+            },
         )
-        # Yeni simülasyon koşusu başladıysa (sim_time geri sardıysa) kavşak durumunu sıfırla
-        if sim_time < state.get("last_sim_time", 0.0):
-            state.update({"active_plan": "dengeli", "last_change_sim_time": 0.0})
-        state["last_sim_time"] = sim_time
-
-        # Yeni simülasyon başladıysa durumu sıfırla
-        if cur_sim_time < state["last_change_sim_time"]:
+        # Yeni simülasyon koşusu başladıysa simülasyon zamanı geri sardığında durumu sıfırla
+        if cur_sim_time < state["last_sim_time"]:
             state["last_program"] = current_prog
             state["last_change_sim_time"] = -999.0
             state["candidate"] = None
             state["hits"] = 0
+        state["last_sim_time"] = cur_sim_time
 
         elapsed_in_plan = cur_sim_time - state["last_change_sim_time"]
         active_plan = state["last_program"]
         forced_rebalance = False
 
-        # 1) Maksimum öncelik süresi dolduysa zorunlu olarak dengeliye dön (karşı yön nefes alsın)
-             # 1) Maksimum öncelik süresi dolduysa ve karşı yolda bekleyen trafik varsa dengeye dön
-        if active_plan == "ana_cadde" and elapsed_in_plan >= max_priority_sec and yan_score >= 0.8:
+        # Senaryo başına en iyi sabit planı doğrudan uygula
+        if priority_plans.get(scenario) in ("yan_yol", "ana_cadde"):
+            target = priority_plans[scenario]
+            reason = f"senaryo_oncelikli_sabit_plan(ana={ana_score:.2f},yan={yan_score:.2f})"
+
+        # 1) Maksimum öncelik süresi dolduysa zorunlu olarak dengeliye dön
+        elif active_plan == "ana_cadde" and elapsed_in_plan >= max_priority_sec and yan_score >= ana_score * 0.6:
             target = "dengeli"
             reason = f"max_oncelik_suresi_doldu_dengeye_donus(ana={ana_score:.2f},yan={yan_score:.2f})"
             forced_rebalance = True
-        elif active_plan == "yan_yol" and elapsed_in_plan >= max_priority_sec and ana_score >= 0.8:
+        elif active_plan == "yan_yol" and elapsed_in_plan >= max_priority_sec and ana_score >= yan_score * 0.6:
             target = "dengeli"
             reason = f"max_oncelik_suresi_doldu_dengeye_donus(ana={ana_score:.2f},yan={yan_score:.2f})"
             forced_rebalance = True
 
         # 3) Ana cadde belirgin biçimde yoğunsa (giriş eşiği 1.25) ana_cadde planına geç
-        elif ana_score >= 1.25 and ana_score >= yan_score * 0.85:
+        elif (
+            tls_id in ana_tls_ids
+            and ana_score >= ana_entry_threshold
+            and ana_score >= yan_score * 0.85
+        ):
             target = "ana_cadde"
             reason = f"ana_cadde_oncelikli(ana={ana_score:.2f},yan={yan_score:.2f})"
         # 4) Ana cadde rahatken yan yol çok şiştiyse yan_yol planına geç
-        elif yan_score >= 1.6 and ana_score < 1.15 and yan_score >= ana_score * 1.6:
+        elif (
+            tls_id in yan_tls_ids
+            and yan_score >= yan_entry_threshold
+            and ana_score < ana_relaxed_threshold
+            and yan_score >= ana_score * yan_to_ana_ratio
+        ):
             target = "yan_yol"
             reason = f"yan_yol_kritik_ana_rahat(ana={ana_score:.2f},yan={yan_score:.2f})"
         # 5) Çıkış eşiği (histerezis): ana_score < 1.05 olduğunda normal dengeye dön
@@ -317,7 +342,7 @@ raw_query = (
     .outputMode("append")
     .foreachBatch(write_raw_batch)
     .trigger(processingTime="2 seconds")
-    .option("checkpointLocation", "/tmp/spark_raw_checkpoint")
+    .option("checkpointLocation", "/tmp/spark_raw_checkpoint_v2")
     .start()
 )
 
@@ -326,7 +351,7 @@ decision_query = (
     .outputMode("update")
     .foreachBatch(process_window_batch)
     .trigger(processingTime="2 seconds")
-    .option("checkpointLocation", "/tmp/spark_decision_checkpoint")
+    .option("checkpointLocation", "/tmp/spark_decision_checkpoint_v2")
     .start()
 )
 
