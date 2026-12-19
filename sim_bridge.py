@@ -2,6 +2,8 @@ import argparse
 import json
 import os
 import time
+import urllib.request
+import uuid
 import traci
 from kafka import KafkaConsumer, KafkaProducer
 
@@ -9,6 +11,47 @@ from kafka import KafkaConsumer, KafkaProducer
 def load_params(params_path="shared/params.json"):
     with open(params_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def save_run_summary(
+    corridor_id,
+    scenario,
+    run_mode,
+    seed,
+    duration_sec,
+    total_events,
+    applied_commands,
+    avg_waiting_sec,
+    weighted_waiting_sec,
+    warmup_sec,
+    active_plan,
+    teleport_count=0,
+):
+    row = {
+        "run_id": f"run_{uuid.uuid4().hex[:8]}",
+        "corridor_id": corridor_id,
+        "scenario": scenario,
+        "run_mode": run_mode,
+        "seed": int(seed),
+        "duration_sec": float(duration_sec),
+        "total_events": int(total_events),
+        "applied_commands": int(applied_commands),
+        "avg_waiting_sec": round(float(avg_waiting_sec), 2),
+        "weighted_waiting_sec": round(float(weighted_waiting_sec), 2),
+        "warmup_sec": int(warmup_sec),
+        "active_plan": active_plan,
+        "teleport_count": int(teleport_count),
+    }
+    url = "http://localhost:8123/?database=traffic_db&query=INSERT+INTO+simulation_runs+FORMAT+JSONEachRow"
+    req = urllib.request.Request(url, data=json.dumps(row).encode("utf-8"), method="POST")
+    req.add_header("X-ClickHouse-User", "default")
+    req.add_header("X-ClickHouse-Key", "traffic_pass")
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            resp.read()
+        print("[DB] Simülasyon özeti ClickHouse simulation_runs tablosuna kaydedildi.")
+    except Exception as exc:
+        print(f"[DB UYARI] simulation_runs kaydı başarısız: {exc}")
 
 
 def build_sumo_cmd(corridor_cfg, scenario_file, seed, use_gui=False, end_sec=None):
@@ -39,6 +82,12 @@ def main():
     parser.add_argument("--end", type=int, default=None, help="Simülasyon bitiş süresi (sn)")
     parser.add_argument("--gui", action="store_true", help="SUMO arayüzü (sumo-gui) ile çalıştır")
     parser.add_argument("--no-kafka", action="store_true", help="Kafka olmadan yerel doğrulama modunda çalıştır")
+    parser.add_argument(
+        "--plan",
+        default=None,
+        choices=["dengeli", "ana_cadde", "yan_yol"],
+        help="Sabit trafik ışığı planı (baseline modu)",
+    )
     args = parser.parse_args()
 
     params = load_params(args.params)
@@ -54,6 +103,13 @@ def main():
     tls_ids = corridor_cfg["tls_ids"]
     junction_edges = corridor_cfg["junction_edges"]
     baseline_program = corridor_cfg["baseline_program"]
+    warmup_sec = int(sim_cfg["warmup_sec"])
+    fixed_plan = args.plan or baseline_program
+    priority_plans = params["decision_thresholds"].get("scenario_priority_plans", {})
+    initial_dynamic_plan = priority_plans.get(
+        scenario_name,
+        baseline_program,
+    )
 
     producer = None
     consumer = None
@@ -88,19 +144,27 @@ def main():
 
     # Başlangıç planını baseline olarak ayarla
     for tls_id in tls_ids:
-        traci.trafficlight.setProgram(tls_id, baseline_program)
+        traci.trafficlight.setProgram(
+            tls_id,
+            fixed_plan if args.mode == "baseline" else initial_dynamic_plan,
+        )
 
     seen_commands = set()
     step = 0
     total_events = 0
     applied_commands = 0
+    teleport_count = 0
     wait_samples = []
+    waiting_vehicle_seconds = 0.0
+    waiting_vehicle_count = 0
 
     try:
         while traci.simulation.getMinExpectedNumber() > 0 and step < end_sec:
             traci.simulationStep()
             step += 1
             sim_time = float(traci.simulation.getTime())
+            teleport_count += int(traci.simulation.getStartingTeleportNumber())
+            measured_step = sim_time > warmup_sec
 
             # 1) Dinamik modda Kafka'dan gelen sinyal planı komutlarını dinle ve uygula
             if consumer is not None:
@@ -141,8 +205,10 @@ def main():
                             total_wait = float(traci.edge.getWaitingTime(edge_id))
                             avg_wait = round(total_wait / veh_count, 3) if veh_count > 0 else 0.0
 
-                            if veh_count > 0:
+                            if measured_step and veh_count > 0:
                                 wait_samples.append(avg_wait)
+                                waiting_vehicle_seconds += total_wait
+                                waiting_vehicle_count += veh_count
 
                             payload = {
                                 "corridor_id": corridor_id,
@@ -178,11 +244,36 @@ def main():
         traci.close()
 
         mean_wait_overall = sum(wait_samples) / len(wait_samples) if wait_samples else 0.0
+        weighted_wait_overall = (
+            waiting_vehicle_seconds / waiting_vehicle_count
+            if waiting_vehicle_count
+            else 0.0
+        )
         print("\n--- SIMULASYON OZETI ---")
         print(f"Tamamlanan Sure      : {step} sn")
+        print(f"Ölçüm Başlangıcı     : {warmup_sec} sn")
+        print(f"Kullanılan Plan      : {fixed_plan if args.mode == 'baseline' else 'adaptif'}")
         print(f"Toplam Telemetri     : {total_events} kayit")
         print(f"Uygulanan Plan Deg.  : {applied_commands} komut")
+        print(f"Teleport Sayisi      : {teleport_count} arac")
         print(f"Ortalama Bekleme     : {mean_wait_overall:.2f} sn")
+        print(f"Ağırlıklı Bekleme    : {weighted_wait_overall:.2f} sn")
+
+        if not args.no_kafka:
+            save_run_summary(
+                corridor_id=corridor_id,
+                scenario=scenario_name,
+                run_mode=args.mode,
+                seed=args.seed,
+                duration_sec=step,
+                total_events=total_events,
+                applied_commands=applied_commands,
+                avg_waiting_sec=mean_wait_overall,
+                weighted_waiting_sec=weighted_wait_overall,
+                warmup_sec=warmup_sec,
+                active_plan=fixed_plan if args.mode == "baseline" else "adaptif",
+                teleport_count=teleport_count,
+            )
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@
 
 ## 3. Trafik Akışı ve Görsel Kontrol
 - Araç rotaları için `routes.rou.xml` dosyasını ayrı oluştur ve `sumo.sumocfg` yapılandırma dosyası ile tüm dosyaları birbirine bağla.
+- Gebze senaryo seti için varsayılan `senaryo_orta.rou.xml` dosyasını koru. Zaman-değişkenli senaryolar `senaryo_ana_cadde_yogunluk_artisi.rou.xml` ve `senaryo_yanyol_yogunluk.rou.xml` olarak tutulur.
+- Yeni senaryolarda `<flow>` öğelerini `begin` zamanına göre artan sırada düzenle.
 - Derleme hatasız tamamlandığında kullanıcıya kontrol edebilmesi için terminalde `netedit ag.net.xml` komutunu çalıştırabileceğini bildir.
 
 

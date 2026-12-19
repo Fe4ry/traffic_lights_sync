@@ -1,0 +1,10 @@
+corridor_id,mode,scenario,seed,avg_waiting_sec,weighted_waiting_sec,avg_speed_ms,avg_halting_veh,measurement_start_sec,measurement_end_sec,fixed_plan
+gebze_cd,baseline,senaryo_orta,42,109.944,154.194,2.348,12.516,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_orta,100,109.276,141.084,2.291,12.711,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_orta,2026,113.073,160.526,2.324,12.289,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_ana_cadde_yogunluk_artisi,42,20.761,22.155,10.858,6.085,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_ana_cadde_yogunluk_artisi,100,22.657,27.044,10.879,6.151,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_ana_cadde_yogunluk_artisi,2026,20.535,22.182,10.863,6.041,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_yanyol_yogunluk,42,17.091,18.782,7.365,4.853,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_yanyol_yogunluk,100,16.789,17.081,7.459,4.612,300,3600,ana_cadde
+gebze_cd,baseline,senaryo_yanyol_yogunluk,2026,17.034,19.159,7.368,5.1,300,3600,ana_cadde
