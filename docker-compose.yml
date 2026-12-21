@@ -55,6 +55,24 @@ services:
       - ./data-pipeline:/opt/spark-apps/data-pipeline
       - ./shared:/opt/spark-apps/shared
 
+  spark-app:
+    image: apache/spark:3.5.3
+    container_name: traffic-spark-app
+    depends_on:
+      - spark-master
+      - spark-worker
+      - kafka
+      - clickhouse
+    working_dir: /opt/spark-apps
+    command:
+      - /bin/bash
+      - -lc
+      - pip install --no-cache-dir --target=/tmp/spark-python-deps kafka-python-ng==2.2.3 && export PYTHONPATH=/tmp/spark-python-deps && export IVY_HOME=/tmp/.ivy2 && mkdir -p /tmp/.ivy2/cache /tmp/.ivy2/jars && exec /opt/spark/bin/spark-submit --master spark://spark-master:7077 --conf spark.jars.ivy=/tmp/.ivy2 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3 /opt/spark-apps/data-pipeline/streaming_job.py
+    volumes:
+      - ./data-pipeline:/opt/spark-apps/data-pipeline
+      - ./shared:/opt/spark-apps/shared
+    restart: on-failure
+
 volumes:
   kafka_data:
   clickhouse_data:
