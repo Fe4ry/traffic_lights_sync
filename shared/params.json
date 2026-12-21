@@ -12,6 +12,8 @@
     "publish_interval_steps": 1,
     "duration_sec": 3600,
     "warmup_sec": 300,
+    "measure_start_sec": 300,
+    "measure_end_sec": 3600,
     "seeds": [42, 100, 2026],
     "scenarios": [
       "senaryo_orta.rou.xml",
@@ -75,26 +77,23 @@
       }
     }
   },
-  "decision_thresholds": {
+     "decision_thresholds": {
     "spark_window_sec": 15,
     "spark_slide_sec": 5,
     "vehicles_per_lane_threshold": 5.0,
     "halting_per_lane_threshold": 3.5,
     "avg_waiting_sec_threshold": 25.0,
-    "consecutive_windows_required": 2,
-    "min_plan_hold_sec": 30,
-    "max_priority_sec": 300,
-    "ana_cadde_entry_threshold": 1.75,
-    "ana_cadde_tls_ids": ["TLS_2"],
-    "yan_yol_entry_threshold": 1.25,
-    "ana_relaxed_threshold": 1.35,
+    "consecutive_windows_required": 1,
+    "min_plan_hold_sec": 90,
+    "max_priority_sec": 1200,
+    "ana_cadde_entry_threshold": 0.75,
+    "ana_cadde_tls_ids": ["TLS_1", "TLS_3"],
+    "yan_yol_entry_threshold": 1.60,
+    "ana_relaxed_threshold": 1.00,
     "yan_to_ana_ratio": 1.25,
+    "balanced_exit_threshold": 0.60,
     "yan_yol_tls_ids": ["TLS_1", "TLS_2", "TLS_3"],
-    "scenario_priority_plans": {
-      "senaryo_orta": "yan_yol",
-      "senaryo_ana_cadde_yogunluk_artisi": "yan_yol",
-      "senaryo_yanyol_yogunluk": "ana_cadde"
-    }
+    "scenario_priority_plans": {}
   },
   "message_schemas": {
     "raw_event_example": {

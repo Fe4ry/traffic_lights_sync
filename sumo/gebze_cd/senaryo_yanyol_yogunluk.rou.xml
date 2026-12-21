@@ -1,28 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="passenger" vClass="passenger"/>
 
-    <vType id="passenger" vClass="passenger" accel="2.6" decel="4.5" length="5.0" minGap="2.5" maxSpeed="13.89"/>
-    <vType id="delivery" vClass="delivery" accel="2.6" decel="4.5" length="5.0" minGap="2.5" maxSpeed="13.89"/>
+    <!-- Rotalar -->
+    <route id="r_ana_bati_dogu" edges="157511643#0 157511643#3 1385452249 1385452246#0 1385452246#1 1385452246#2 1385452246#3 1385452246#4 1385452246#5 1385452246#6 1348764826#0 1298867988#2 1348764827 974634683#0 974634683#2 974634683#3 974634683#4 974634683#5 974634683#6"/>
+    <route id="r_ana_dogu_bati" edges="1237758002#0 1237758002#1 1374784379#0 1374784379#1 1374784379#2 1374784383#0 1374784383#1 1374784383#2 1385452248#0 1385452248#1 1385452248#2 1385452248#3 1423620728#0 1423620728#1 1423620728#2 1423620728#3"/>
+    <route id="r_yan_tls1" edges="-974634683#6 -974634683#5 -974634683#4 -974634683#3 -974634683#2 -974634683#0 1297628285 1297628281#0 1297628281#1"/>
+    <route id="r_yan_tls3" edges="157511663#0 157511663#0-AddedOffRampEdge 157511663#1 1245349575 1385452248#0 1385452248#1 1385452248#2 1385452248#3 1423620728#0 1423620728#1"/>
 
-    <!-- begin=0: sabit ana yollar -->
-    <flow id="ana_tls1_a" type="passenger" from="1348764826#0" to="1385452246#1" begin="0" end="3600" vehsPerHour="350"/>
-    <flow id="ana_tls1_b" type="passenger" from="1237758002#1" to="1423620728#5" begin="0" end="3600" vehsPerHour="350"/>
-    <flow id="ana_tls3_a" type="passenger" from="1423620728#5" to="1348764826#0" begin="0" end="3600" vehsPerHour="300"/>
+    <!-- Dusuk/Rahat Ana Cadde Taban Akislari (0 - 3600s) -->
+    <flow id="taban_ana_bd" type="passenger" route="r_ana_bati_dogu" begin="0" end="3600" vehsPerHour="350" departLane="best" departSpeed="max"/>
+    <flow id="taban_ana_db" type="passenger" route="r_ana_dogu_bati" begin="0" end="3600" vehsPerHour="350" departLane="best" departSpeed="max"/>
+    <flow id="taban_yan_tls1" type="passenger" route="r_yan_tls1" begin="0" end="3600" vehsPerHour="300" departLane="best" departSpeed="max"/>
+    <flow id="taban_yan_tls3" type="passenger" route="r_yan_tls3" begin="0" end="3600" vehsPerHour="300" departLane="best" departSpeed="max"/>
 
-    <!-- begin=0: normal yan yollar -->
-    <flow id="yanyol1_normal_baslangic" type="passenger" from="1297628285" to="1385452246#1" begin="0" end="900" vehsPerHour="200"/>
-    <flow id="yanyol2_normal_baslangic" type="delivery" from="-1160639934#0" to="1423620728#5" begin="0" end="900" vehsPerHour="180"/>
-    <flow id="yanyol3_normal_baslangic" type="passenger" from="1245349575" to="1348764826#0" begin="0" end="900" vehsPerHour="180"/>
-
-    <!-- begin=900: yan yol pik akışı -->
-    <flow id="yanyol1_pik" type="passenger" from="1297628285" to="1385452246#1" begin="900" end="2400" vehsPerHour="650"/>
-    <flow id="yanyol2_pik" type="delivery" from="-1160639934#0" to="1423620728#5" begin="900" end="2400" vehsPerHour="600"/>
-    <flow id="yanyol3_pik" type="passenger" from="1245349575" to="1348764826#0" begin="900" end="2400" vehsPerHour="600"/>
-
-    <!-- begin=2400: normal yan yollar -->
-    <flow id="yanyol1_normal_bitis" type="passenger" from="1297628285" to="1385452246#1" begin="2400" end="3600" vehsPerHour="200"/>
-    <flow id="yanyol2_normal_bitis" type="delivery" from="-1160639934#0" to="1423620728#5" begin="2400" end="3600" vehsPerHour="180"/>
-    <flow id="yanyol3_normal_bitis" type="passenger" from="1245349575" to="1348764826#0" begin="2400" end="3600" vehsPerHour="180"/>
-
+    <!-- Ekstra Yan Yol Piki (600 - 2400s) -->
+    <flow id="pik_yan_tls1" type="passenger" route="r_yan_tls1" begin="600" end="2400" vehsPerHour="550" departLane="best" departSpeed="max"/>
+    <flow id="pik_yan_tls3" type="passenger" route="r_yan_tls3" begin="600" end="2400" vehsPerHour="550" departLane="best" departSpeed="max"/>
 </routes>
