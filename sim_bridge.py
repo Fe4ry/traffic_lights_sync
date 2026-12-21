@@ -14,6 +14,7 @@ def load_params(params_path="shared/params.json"):
 
 
 def save_run_summary(
+    run_id,
     corridor_id,
     scenario,
     run_mode,
@@ -28,7 +29,7 @@ def save_run_summary(
     teleport_count=0,
 ):
     row = {
-        "run_id": f"run_{uuid.uuid4().hex[:8]}",
+        "run_id": run_id,
         "corridor_id": corridor_id,
         "scenario": scenario,
         "run_mode": run_mode,
@@ -90,6 +91,7 @@ def main():
     )
     args = parser.parse_args()
 
+    run_id = f"run_{uuid.uuid4().hex[:8]}"
     params = load_params(args.params)
     corridor_id = args.corridor or params["active_corridor"]
     corridor_cfg = params["corridors"][corridor_id]
@@ -211,6 +213,7 @@ def main():
                                 waiting_vehicle_count += veh_count
 
                             payload = {
+                                "run_id": run_id,
                                 "corridor_id": corridor_id,
                                 "run_mode": args.mode,
                                 "scenario": scenario_name,
@@ -261,6 +264,7 @@ def main():
 
         if not args.no_kafka:
             save_run_summary(
+                run_id=run_id,
                 corridor_id=corridor_id,
                 scenario=scenario_name,
                 run_mode=args.mode,

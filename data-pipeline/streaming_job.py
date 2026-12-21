@@ -18,9 +18,20 @@ with open("/opt/spark-apps/shared/params.json", "r", encoding="utf-8") as f:
 KAFKA_CFG = PARAMS["kafka"]
 THRESHOLDS = PARAMS["decision_thresholds"]
 
+print(
+    "[CONFIG] "
+    f"ana_thr={THRESHOLDS.get('ana_cadde_entry_threshold')} "
+    f"ana_tls={sorted(set(THRESHOLDS.get('ana_cadde_tls_ids', [])))} "
+    f"yan_thr={THRESHOLDS.get('yan_yol_entry_threshold')} "
+    f"yan_tls={sorted(set(THRESHOLDS.get('yan_yol_tls_ids', [])))} "
+    f"scenario_priority_plans={THRESHOLDS.get('scenario_priority_plans', {})}",
+    flush=True,
+)
+
 # 2. sim_bridge.py telemetri şeması
 TELEMETRY_SCHEMA = StructType([
     StructField("event_type", StringType(), True),
+    StructField("run_id", StringType(), True),
     StructField("corridor_id", StringType(), False),
     StructField("run_mode", StringType(), True),
     StructField("scenario", StringType(), True),
@@ -76,6 +87,7 @@ parsed_df = (
     .select("d.*")
     .withColumn("ts_ms", F.coalesce(F.col("event_timestamp"), F.col("event_timestamp_ms")))
     .withColumn("event_ts", (F.col("ts_ms") / 1000.0).cast("timestamp"))
+    .withColumn("run_id_clean", F.coalesce(F.col("run_id"), F.lit("legacy")))
     .withColumn("run_mode_clean", F.coalesce(F.col("run_mode"), F.lit("dynamic")))
     .withColumn("scenario_clean", F.coalesce(F.col("scenario"), F.lit("senaryo_orta.rou.xml")))
     .withColumn("safe_lanes", F.greatest(F.col("lane_count"), F.lit(1)))
@@ -90,6 +102,7 @@ def write_raw_batch(batch_df, batch_id: int):
         return
     raw_dicts = [
         {
+            "run_id": r.run_id_clean,
             "corridor_id": r.corridor_id,
             "run_mode": r.run_mode_clean,
             "scenario": r.scenario_clean,
@@ -120,6 +133,7 @@ windowed_df = (
     .groupBy(
         F.window(F.col("event_ts"), win_dur, slide_dur),
         F.col("corridor_id"),
+        F.col("run_id_clean"),
         F.col("run_mode_clean").alias("run_mode"),
         F.col("scenario_clean").alias("scenario"),
         F.col("tls_id"),
@@ -136,6 +150,7 @@ windowed_df = (
     )
     .select(
         "corridor_id",
+        "run_id_clean",
         "run_mode",
         "scenario",
         "tls_id",
@@ -190,27 +205,31 @@ def process_window_batch(batch_df, batch_id: int):
     ]
     insert_clickhouse("windowed_metrics", metric_dicts)
 
-    # B) Dengeye Dönüşlü + Ana Cadde Korumalı Karar Motoru
+    # B) Dengeye Dönüşlü + Histerezisli Karar Motoru
     by_tls = {}
     for r in rows:
         if r.run_mode != "dynamic":
             continue
-        by_tls.setdefault((r.corridor_id, r.tls_id, r.scenario), {})[r.road_role] = r
+        by_tls.setdefault((r.corridor_id, r.tls_id, r.scenario, r.run_id_clean), {})[r.road_role] = r
 
+    # Anti-ping-pong için alt sınırlar
     req_hits = int(THRESHOLDS["consecutive_windows_required"])
-    hold_sim_sec = float(THRESHOLDS["min_plan_hold_sec"])
-    max_priority_sec = float(THRESHOLDS.get("max_priority_sec", 300.0))
-    ana_entry_threshold = float(THRESHOLDS.get("ana_cadde_entry_threshold", 1.75))
-    ana_tls_ids = set(THRESHOLDS.get("ana_cadde_tls_ids", ["TLS_2"]))
-    priority_plans = THRESHOLDS.get("scenario_priority_plans", {})
-    yan_entry_threshold = float(THRESHOLDS.get("yan_yol_entry_threshold", 1.25))
-    ana_relaxed_threshold = float(THRESHOLDS.get("ana_relaxed_threshold", 1.35))
+    hold_sim_sec = max(float(THRESHOLDS["min_plan_hold_sec"]), 90.0)
+    max_priority_sec = max(float(THRESHOLDS.get("max_priority_sec", 1200.0)), 1200.0)
+
+    ana_entry_threshold = float(THRESHOLDS.get("ana_cadde_entry_threshold", 2.50))
+    yan_entry_threshold = float(THRESHOLDS.get("yan_yol_entry_threshold", 1.30))
+    ana_relaxed_threshold = float(THRESHOLDS.get("ana_relaxed_threshold", 1.15))
     yan_to_ana_ratio = float(THRESHOLDS.get("yan_to_ana_ratio", 1.25))
+    exit_threshold = float(THRESHOLDS.get("balanced_exit_threshold", 0.95))
+
+    ana_tls_ids = set(THRESHOLDS.get("ana_cadde_tls_ids", []))
     yan_tls_ids = set(THRESHOLDS.get("yan_yol_tls_ids", ["TLS_1", "TLS_2", "TLS_3"]))
+    priority_plans = THRESHOLDS.get("scenario_priority_plans", {})
     now_sec = time.time()
     cmd_sql_rows = []
 
-    for (corridor_id, tls_id, scenario), roles in by_tls.items():
+    for (corridor_id, tls_id, scenario, run_id), roles in by_tls.items():
         ana = roles.get("ana_yol")
         yan = roles.get("yan_yol")
 
@@ -222,7 +241,7 @@ def process_window_batch(batch_df, batch_id: int):
         cur_sim_time = float(ref_row.max_sim_time or 0.0)
         source_ts_ms = int(ref_row.source_ts_ms or int(now_sec * 1000))
 
-        state_key = (corridor_id, tls_id, scenario)
+        state_key = (corridor_id, tls_id, scenario, run_id)
         state = TLS_STATE.setdefault(
             state_key,
             {
@@ -233,42 +252,42 @@ def process_window_batch(batch_df, batch_id: int):
                 "hits": 0,
             },
         )
-        # Yeni simülasyon koşusu başladıysa simülasyon zamanı geri sardığında durumu sıfırla
-        if cur_sim_time < state["last_sim_time"]:
-            state["last_program"] = current_prog
-            state["last_change_sim_time"] = -999.0
-            state["candidate"] = None
-            state["hits"] = 0
-        state["last_sim_time"] = cur_sim_time
-
         elapsed_in_plan = cur_sim_time - state["last_change_sim_time"]
         active_plan = state["last_program"]
         forced_rebalance = False
 
-        # Senaryo başına en iyi sabit planı doğrudan uygula
+        # Anlık skor ve aday takibi (debug)
+        print(
+            f"[SKOR t={cur_sim_time:.0f}s] {tls_id} | plan={active_plan} | "
+            f"ana={ana_score:.2f} | yan={yan_score:.2f} | "
+            f"cand={state['candidate']} | hits={state['hits']}"
+        )
+
+        # Senaryo başına en iyi sabit planı doğrudan uygula (tanımlıysa)
         if priority_plans.get(scenario) in ("yan_yol", "ana_cadde"):
             target = priority_plans[scenario]
             reason = f"senaryo_oncelikli_sabit_plan(ana={ana_score:.2f},yan={yan_score:.2f})"
 
-        # 1) Maksimum öncelik süresi dolduysa zorunlu olarak dengeliye dön
-        elif active_plan == "ana_cadde" and elapsed_in_plan >= max_priority_sec and yan_score >= ana_score * 0.6:
+        # 1) Maksimum öncelik süresi dolduysa ve karşı yön gerçekten yoğunlaştıysa dengeye dön
+        elif active_plan == "ana_cadde" and elapsed_in_plan >= max_priority_sec and yan_score >= ana_score * 0.75:
             target = "dengeli"
             reason = f"max_oncelik_suresi_doldu_dengeye_donus(ana={ana_score:.2f},yan={yan_score:.2f})"
             forced_rebalance = True
-        elif active_plan == "yan_yol" and elapsed_in_plan >= max_priority_sec and ana_score >= yan_score * 0.6:
+        elif active_plan == "yan_yol" and elapsed_in_plan >= max_priority_sec and ana_score >= yan_score * 0.75:
             target = "dengeli"
             reason = f"max_oncelik_suresi_doldu_dengeye_donus(ana={ana_score:.2f},yan={yan_score:.2f})"
             forced_rebalance = True
 
-        # 3) Ana cadde belirgin biçimde yoğunsa (giriş eşiği 1.25) ana_cadde planına geç
+        # 2) Ana cadde belirgin biçimde yoğunsa ana_cadde planına geç (sadece izinli kavşaklarda)
         elif (
             tls_id in ana_tls_ids
             and ana_score >= ana_entry_threshold
-            and ana_score >= yan_score * 0.85
+            and ana_score >= yan_score * 0.90
         ):
             target = "ana_cadde"
             reason = f"ana_cadde_oncelikli(ana={ana_score:.2f},yan={yan_score:.2f})"
-        # 4) Ana cadde rahatken yan yol çok şiştiyse yan_yol planına geç
+
+        # 3) Ana cadde rahatken yan yol kritikse yan_yol planına geç
         elif (
             tls_id in yan_tls_ids
             and yan_score >= yan_entry_threshold
@@ -277,10 +296,24 @@ def process_window_batch(batch_df, batch_id: int):
         ):
             target = "yan_yol"
             reason = f"yan_yol_kritik_ana_rahat(ana={ana_score:.2f},yan={yan_score:.2f})"
-        # 5) Çıkış eşiği (histerezis): ana_score < 1.05 olduğunda normal dengeye dön
-        else:
+
+        # 4) Çıkış eşiği: her iki yön de rahatlayınca dengeye dön
+        elif ana_score < exit_threshold and yan_score < exit_threshold:
             target = "dengeli"
             reason = f"trafik_dengeli_normale_donus(ana={ana_score:.2f},yan={yan_score:.2f})"
+
+        # 5) Histerezis ara bölgesi: mevcut planı koru (ping-pong engelleyici)
+        else:
+            target = active_plan
+            reason = f"histerezis_mevcut_plan_korundu(ana={ana_score:.2f},yan={yan_score:.2f})"
+
+        print(
+            f"[HEDEF t={cur_sim_time:.0f}s] {tls_id} | "
+            f"target={target} active={active_plan} req_hits={req_hits} "
+            f"hits_before={state['hits']} elapsed={elapsed_in_plan:.0f}s "
+            f"hold={hold_sim_sec:.0f}s",
+            flush=True,
+        )
 
         if target == active_plan:
             state["candidate"] = None
@@ -336,13 +369,13 @@ def process_window_batch(batch_df, batch_id: int):
     producer.flush()
     insert_clickhouse("signal_commands", cmd_sql_rows)
 
-# 9. İki akışı paralel başlat (Ham telemetri + Pencere/Karar motoru)
+# 9. İki akışı paralel başlat (5 saniye trigger ile batch gecikmesini önle)
 raw_query = (
     parsed_df.writeStream
     .outputMode("append")
     .foreachBatch(write_raw_batch)
-    .trigger(processingTime="2 seconds")
-    .option("checkpointLocation", "/tmp/spark_raw_checkpoint_v2")
+    .trigger(processingTime="5 seconds")
+    .option("checkpointLocation", "/tmp/spark_raw_checkpoint_v3")
     .start()
 )
 
@@ -350,11 +383,10 @@ decision_query = (
     windowed_df.writeStream
     .outputMode("update")
     .foreachBatch(process_window_batch)
-    .trigger(processingTime="2 seconds")
-    .option("checkpointLocation", "/tmp/spark_decision_checkpoint_v2")
+    .trigger(processingTime="5 seconds")
+    .option("checkpointLocation", "/tmp/spark_decision_checkpoint_v3")
     .start()
 )
 
 print("PySpark Ham Kayıt + Karar Motoru başlatıldı -> traffic-raw-events dinleniyor...")
 spark.streams.awaitAnyTermination()
-
