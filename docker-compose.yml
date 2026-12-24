@@ -16,6 +16,12 @@ services:
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
       - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
     volumes:
       - kafka_data:/var/lib/kafka/data
 
@@ -30,9 +36,33 @@ services:
       - CLICKHOUSE_USER=default
       - CLICKHOUSE_PASSWORD=traffic_pass
       - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     volumes:
       - ./clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql
       - clickhouse_data:/var/lib/clickhouse
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: traffic-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
 
   spark-master:
     image: apache/spark:3.5.3
@@ -41,6 +71,12 @@ services:
     ports:
       - "8080:8080"
       - "7077:7077"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     volumes:
       - ./data-pipeline:/opt/spark-apps/data-pipeline
       - ./shared:/opt/spark-apps/shared
@@ -49,7 +85,8 @@ services:
     image: apache/spark:3.5.3
     container_name: traffic-spark-worker
     depends_on:
-      - spark-master
+      spark-master:
+        condition: service_healthy
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 -m 2G -c 2
     volumes:
       - ./data-pipeline:/opt/spark-apps/data-pipeline
@@ -58,11 +95,16 @@ services:
   spark-app:
     image: apache/spark:3.5.3
     container_name: traffic-spark-app
+    user: "0:0"
     depends_on:
-      - spark-master
-      - spark-worker
-      - kafka
-      - clickhouse
+      spark-master:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      spark-worker:
+        condition: service_started
     working_dir: /opt/spark-apps
     command:
       - /bin/bash
@@ -71,8 +113,38 @@ services:
     volumes:
       - ./data-pipeline:/opt/spark-apps/data-pipeline
       - ./shared:/opt/spark-apps/shared
+      - spark_ivy_cache:/tmp/.ivy2
+    restart: on-failure
+
+  sumo-sim:
+    build:
+      context: .
+      dockerfile: Dockerfile.sumo
+    container_name: traffic-sumo-sim
+    depends_on:
+      kafka:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      spark-app:
+        condition: service_started
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - CLICKHOUSE_URL=http://clickhouse:8123
+      - SUMO_HOME=/usr/local/lib/python3.11/site-packages/sumo
+    volumes:
+      - .:/app
+    command: >
+      sh -c "sleep 15 &&
+      python sim_bridge.py
+      --corridor gebze_cd
+      --scenario senaryo_yanyol_yogunluk.rou.xml
+      --seed 42
+      --mode dynamic"
     restart: on-failure
 
 volumes:
   kafka_data:
   clickhouse_data:
+  grafana_data:
+  spark_ivy_cache:

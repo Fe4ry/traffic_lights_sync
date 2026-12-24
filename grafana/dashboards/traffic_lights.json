@@ -1,0 +1,396 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": false,
+            "displayName": "tls_id"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 1,
+          "rawSql": "SELECT tls_id, argMax(current_program, event_timestamp) AS current_program, round(avg(avg_waiting_sec), 3) AS avg_waiting_sec, round(avg(queue_vehicles), 3) AS queue_vehicles FROM traffic_db.raw_telemetry WHERE event_timestamp >= now() - INTERVAL 120 SECOND AND tls_id IN ('TLS_1', 'TLS_2', 'TLS_3') GROUP BY tls_id ORDER BY tls_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Anlik Kavsak Durumu",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "command_timestamp"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 1,
+          "rawSql": "SELECT tls_id, target_program, reason, command_timestamp, toUnixTimestamp64Milli(command_timestamp) AS command_timestamp_ms, decision_latency_ms FROM traffic_db.signal_commands WHERE tls_id IN ('TLS_1', 'TLS_2', 'TLS_3') ORDER BY command_timestamp DESC LIMIT 100",
+          "refId": "A"
+        }
+      ],
+      "title": "Secili Sinyal Planı Zaman Cizelgesi",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/waiting/i"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/queue/i"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "m"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 0,
+          "rawSql": "SELECT window_end AS time, concat(tls_id, ' - waiting') AS metric, avg_waiting_sec AS value FROM traffic_db.windowed_metrics WHERE tls_id IN ('TLS_1', 'TLS_2', 'TLS_3') AND window_end >= now() - INTERVAL 1 HOUR ORDER BY window_end",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 0,
+          "rawSql": "SELECT window_end AS time, concat(tls_id, ' - queue') AS metric, avg_queue_length_m AS value FROM traffic_db.windowed_metrics WHERE tls_id IN ('TLS_1', 'TLS_2', 'TLS_3') AND window_end >= now() - INTERVAL 1 HOUR ORDER BY window_end",
+          "refId": "B"
+        }
+      ],
+      "title": "Kuyruk ve Bekleme Gosterimleri",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 0,
+          "rawSql": "SELECT toStartOfMinute(fromUnixTimestamp64Milli(applied_timestamp_ms)) AS time, 'Ortalama gecikme' AS metric, avg(end_to_end_latency_ms) AS value FROM traffic_db.command_applications WHERE applied_timestamp_ms >= toUnixTimestamp(now() - INTERVAL 1 HOUR) * 1000 GROUP BY time ORDER BY time",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 0,
+          "rawSql": "SELECT toStartOfMinute(fromUnixTimestamp64Milli(applied_timestamp_ms)) AS time, 'Son gecikme' AS metric, max(end_to_end_latency_ms) AS value FROM traffic_db.command_applications WHERE applied_timestamp_ms >= toUnixTimestamp(now() - INTERVAL 1 HOUR) * 1000 GROUP BY time ORDER BY time",
+          "refId": "B"
+        }
+      ],
+      "title": "Uctan Uca Gecikme - Ortalama ve Max",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processing_time_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 0,
+          "rawSql": "SELECT recorded_at AS time, pipeline_name AS metric, records_per_second AS value FROM traffic_db.pipeline_metrics WHERE recorded_at >= now() - INTERVAL 1 HOUR ORDER BY recorded_at",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 0,
+          "rawSql": "SELECT recorded_at AS time, concat(pipeline_name, ' - processing') AS metric, processing_time_ms AS value FROM traffic_db.pipeline_metrics WHERE recorded_at >= now() - INTERVAL 1 HOUR ORDER BY recorded_at",
+          "refId": "B"
+        }
+      ],
+      "title": "Pipeline Sagligi - Kayit/Sn ve Batch Islem Suresi",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorMode": "sql",
+          "format": 1,
+          "rawSql": "SELECT round(avg(end_to_end_latency_ms), 2) AS avg_latency_ms, round(max(end_to_end_latency_ms), 2) AS max_latency_ms, round(argMax(end_to_end_latency_ms, applied_timestamp_ms), 2) AS latest_latency_ms FROM traffic_db.command_applications WHERE applied_timestamp_ms >= toUnixTimestamp(now() - INTERVAL 1 HOUR) * 1000",
+          "refId": "A"
+        }
+      ],
+      "title": "Uctan Uca Gecikme - Ortalama, Son ve Maksimum",
+      "type": "stat"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "traffic",
+    "sumo",
+    "clickhouse"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Traffic Lights Live Dashboard",
+  "uid": "traffic-lights-live",
+  "version": 1,
+  "weekStart": ""
+}
