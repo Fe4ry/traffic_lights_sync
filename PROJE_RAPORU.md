@@ -125,7 +125,7 @@ SUMO'nun Python paketlemesi `requirements.txt` içinde bulunmuyor; TraCI, sistem
 | [`sumo/gebze_cd/tls_plans.add.xml`](sumo/gebze_cd/tls_plans.add.xml) | Gebze için üç trafik ışığı program seti |
 | [`sumo/izmit_carsi_e5/ag.net.xml`](sumo/izmit_carsi_e5/ag.net.xml) | İzmit derlenmiş ağı |
 | [`sumo/izmit_carsi_e5/tls_plans.add.xml`](sumo/izmit_carsi_e5/tls_plans.add.xml) | İzmit trafik ışığı program seti |
-| [`results/full_comparison/full_comparison.csv`](results/full_comparison/full_comparison.csv) | 54 satırlık sabit ve dinamik karşılaştırma seti |
+| [`results/experiment_results.csv`](results/experiment_results.csv) | Yeni 18 çalışmalı sabit ve adaptif deney sonucu |
 | [`results/baseline_results.csv`](results/baseline_results.csv) | Son baseline çalıştırmasının sonucu |
 
 ## 6. Konfigürasyon
@@ -264,6 +264,33 @@ Kalıcı volume'lar:
 `data-pipeline` ve `shared` dizinleri Spark container'larına mount edilir.
 
 ## 11. Baseline ve Karşılaştırma Sonuçları
+
+### 11.1 Yeni tam 3600 saniyelik deney seti
+
+24 Aralık 2026 tarihinde 18 gerçek koşum tamamlandı: her senaryo için 3 seed ve sabit/adaptif iki kontrol yöntemi.
+
+Sabit kontrol: `dengeli`
+
+Ortak sürebilecek süre: 3600 saniye
+Warm-up: 300 saniye
+Seed: 42, 100, 2026
+
+Önemli sonuçlar:
+
+| Senaryo | Sabit bekleme | Adaptif bekleme | Bekleme değişimi | Adaptif seyahat süresi değişimi | Adaptif throughput değişimi |
+|---|---:|---:|---:|---:|---:|
+| Orta yoğunluk | 16.228 s | 16.228 s | %0.0 | %0.0 | %0.0 |
+| Ana cadde yoğunluğu | 16.988 s | 20.006 s | %+17.765 | %+16.583 | %+0.115 |
+| Yan yol yoğunluğu | 21.069 s | 20.752 s | %-1.505 | %-6.788 | %+5.4 |
+
+Yan yol yoğunluğu senaryosunda adaptif kontrol beklemeyi yaklaşık %1.5, seyahat süresini yaklaşık %6.8 azaltmış ve throughput'u yaklaşık %5.4 artırmıştır. Ana cadde yoğunluğu senaryosunda adaptif kontrol bekleme, seyahat süresi, kuyruk ve duruşlarda kötüleşmiştir.
+
+Detaylı ortalama, medyan, standart sapma ve %95 güven aralığı sonuçları:
+
+- [`experiment_results.csv`](results/experiment_results.csv)
+- [`experiment_summary.csv`](results/experiment_summary.csv)
+- [`experiment_summary.json`](results/experiment_summary.json)
+- [`experiment_manifest.json`](results/experiment_manifest.json)
 
 Karşılaştırma dosyası 54 satırdır: 27 baseline ve 27 dynamic kayıt. Senaryolar üç seed ile çalıştırılmıştır: `42`, `100`, `2026`.
 

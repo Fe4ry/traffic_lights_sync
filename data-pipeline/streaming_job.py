@@ -46,6 +46,8 @@ TELEMETRY_SCHEMA = StructType([
     StructField("event_timestamp_ms", LongType(), True),
     StructField("vehicle_count", IntegerType(), False),
     StructField("halting_vehicles", IntegerType(), False),
+    StructField("queue_vehicles", IntegerType(), True),
+    StructField("queue_length_m", DoubleType(), True),
     StructField("avg_speed_ms", DoubleType(), False),
     StructField("avg_waiting_sec", DoubleType(), False),
 ])
@@ -97,6 +99,7 @@ parsed_df = (
 
 # 7. Ham telemetriyi ClickHouse raw_telemetry tablosuna yazan kol
 def write_raw_batch(batch_df, batch_id: int):
+    batch_started_ms = int(time.time() * 1000)
     rows = batch_df.collect()
     if not rows:
         return
@@ -116,12 +119,34 @@ def write_raw_batch(batch_df, batch_id: int):
             "event_timestamp": datetime.fromtimestamp(int(r.ts_ms) / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
             "vehicle_count": int(r.vehicle_count),
             "halting_vehicles": int(r.halting_vehicles),
+            "queue_vehicles": int(r.queue_vehicles or r.halting_vehicles),
+            "queue_length_m": float(r.queue_length_m or 0.0),
             "avg_speed_ms": float(r.avg_speed_ms),
             "avg_waiting_sec": float(r.avg_waiting_sec),
         }
         for r in rows
     ]
     insert_clickhouse("raw_telemetry", raw_dicts)
+    elapsed_ms = max(int(time.time() * 1000) - batch_started_ms, 1)
+    run_ids = sorted(set(r.run_id_clean for r in rows))
+    source_times = sorted(set(int(r.ts_ms) for r in rows))
+    max_source_gap_ms = max(
+        (right - left for left, right in zip(source_times, source_times[1:])),
+        default=0,
+    )
+    pipeline_row = [{
+        "pipeline_name": "raw_telemetry",
+        "batch_id": int(batch_id),
+        "run_id": ",".join(run_ids),
+        "processed_records": len(raw_dicts),
+        "processing_time_ms": elapsed_ms,
+        "records_per_second": round(len(raw_dicts) * 1000.0 / elapsed_ms, 3),
+        "source_last_timestamp": datetime.fromtimestamp(int(max(r.ts_ms for r in rows)) / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+        "max_source_gap_ms": int(max_source_gap_ms),
+        "continuity_ok": int(max_source_gap_ms <= 5000),
+        "recorded_at": datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+    }]
+    insert_clickhouse("pipeline_metrics", pipeline_row)
 
 # 8. 15 saniyelik kayan pencere (5 saniye kaydırma)
 win_dur = f"{THRESHOLDS['spark_window_sec']} seconds"
@@ -145,6 +170,8 @@ windowed_df = (
         F.max("sim_time").alias("max_sim_time"),
         F.avg("vehicles_per_lane").alias("avg_vehicles_per_lane"),
         F.avg("halting_per_lane").alias("avg_halting_per_lane"),
+        F.avg("queue_vehicles").alias("avg_queue_vehicles"),
+        F.avg("queue_length_m").alias("avg_queue_length_m"),
         F.avg("avg_waiting_sec").alias("avg_waiting_sec"),
         F.avg("avg_speed_ms").alias("avg_speed_ms"),
     )
@@ -162,6 +189,8 @@ windowed_df = (
         F.col("window.end").alias("window_end"),
         F.round("avg_vehicles_per_lane", 3).alias("avg_vehicles_per_lane"),
         F.round("avg_halting_per_lane", 3).alias("avg_halting_per_lane"),
+        F.round("avg_queue_vehicles", 3).alias("avg_queue_vehicles"),
+        F.round("avg_queue_length_m", 3).alias("avg_queue_length_m"),
         F.round("avg_waiting_sec", 3).alias("avg_waiting_sec"),
         F.round("avg_speed_ms", 3).alias("avg_speed_ms"),
     )
@@ -183,6 +212,7 @@ def congestion_score(m) -> float:
     return max(v_ratio, h_ratio, w_ratio)
 
 def process_window_batch(batch_df, batch_id: int):
+    batch_started_ms = int(time.time() * 1000)
     rows = batch_df.collect()
     if not rows:
         return
@@ -198,6 +228,8 @@ def process_window_batch(batch_df, batch_id: int):
             "window_end": r.window_end.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
             "avg_vehicles_per_lane": float(r.avg_vehicles_per_lane),
             "avg_halting_per_lane": float(r.avg_halting_per_lane),
+            "avg_queue_vehicles": float(r.avg_queue_vehicles),
+            "avg_queue_length_m": float(r.avg_queue_length_m),
             "avg_waiting_sec": float(r.avg_waiting_sec),
             "avg_speed_ms": float(r.avg_speed_ms),
         }
@@ -339,6 +371,7 @@ def process_window_batch(batch_df, batch_id: int):
         kafka_cmd = {
             "event_type": "SIGNAL_PLAN_CHANGE",
             "corridor_id": corridor_id,
+            "run_id": run_id,
             "command_id": cmd_id,
             "tls_id": tls_id,
             "target_program": target,
@@ -368,6 +401,26 @@ def process_window_batch(batch_df, batch_id: int):
 
     producer.flush()
     insert_clickhouse("signal_commands", cmd_sql_rows)
+    elapsed_ms = max(int(time.time() * 1000) - batch_started_ms, 1)
+    run_ids = sorted(set(r.run_id_clean for r in rows))
+    source_times = sorted(set(int(r.source_ts_ms) for r in rows))
+    max_source_gap_ms = max(
+        (right - left for left, right in zip(source_times, source_times[1:])),
+        default=0,
+    )
+    pipeline_row = [{
+        "pipeline_name": "decision_window",
+        "batch_id": int(batch_id),
+        "run_id": ",".join(run_ids),
+        "processed_records": len(rows),
+        "processing_time_ms": elapsed_ms,
+        "records_per_second": round(len(rows) * 1000.0 / elapsed_ms, 3),
+        "source_last_timestamp": datetime.fromtimestamp(int(max(r.source_ts_ms for r in rows)) / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+        "max_source_gap_ms": int(max_source_gap_ms),
+        "continuity_ok": int(max_source_gap_ms <= 5000),
+        "recorded_at": datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+    }]
+    insert_clickhouse("pipeline_metrics", pipeline_row)
 
 # 9. İki akışı paralel başlat (5 saniye trigger ile batch gecikmesini önle)
 raw_query = (
