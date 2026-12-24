@@ -42,39 +42,6 @@
           "yan_yol": ["1245349575"]
         }
       }
-    },
-    "izmit_carsi": {
-      "sumocfg_path": "sumo/izmit_carsi_e5/sumo.sumocfg",
-      "net_path": "sumo/izmit_carsi_e5/ag.net.xml",
-      "tls_ids": ["n_k1", "n_isik", "n_k2", "n_k2_katilim", "n_k3", "n_k3_katilim"],
-      "valid_programs": ["dengeli", "ana_cadde", "yan_yol"],
-      "baseline_program": "dengeli",
-      "junction_edges": {
-        "n_k1": {
-          "ana_yol": ["ana_b_k1", "ana_isik_k1"],
-          "yan_yol": ["yan1_n_k1"]
-        },
-        "n_isik": {
-          "ana_yol": ["ana_k1_isik", "ana_katilim2_isik"],
-          "yan_yol": []
-        },
-        "n_k2": {
-          "ana_yol": ["ana_isik_k2", "ana_katilim3_k2"],
-          "yan_yol": []
-        },
-        "n_k2_katilim": {
-          "ana_yol": ["ana_k2_katilim2"],
-          "yan_yol": ["yan2_katilim"]
-        },
-        "n_k3": {
-          "ana_yol": ["ana_k2_k3", "ana_dogu_ayrim_k3"],
-          "yan_yol": ["yan3_orta"]
-        },
-        "n_k3_katilim": {
-          "ana_yol": ["ana_k3_katilim3"],
-          "yan_yol": ["yan3_katilim"]
-        }
-      }
     }
   },
      "decision_thresholds": {
@@ -124,7 +91,7 @@
     },
     "field_descriptions": {
       "TRAFFIC_TELEMETRY": {
-        "corridor_id": "Aktif koridor kimliği (ör. gebze_cd, izmit_carsi)",
+        "corridor_id": "Aktif koridor kimliği (gebze_cd)",
         "tls_id": "Trafik ışığı kavşak ID'si",
         "edge_id": "Kavşağa giriş yapan kenar (edge) ID'si",
         "road_role": "Kenarın rolü: ana_yol veya yan_yol",
