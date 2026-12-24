@@ -17,3 +17,4 @@ run_1ab2e472,gebze_cd,dynamic,senaryo_ana_cadde_yogunluk_artisi,2026,3600.0,300,
 run_a57ced75,gebze_cd,dynamic,senaryo_yanyol_yogunluk,100,3600.0,300,,threshold_adaptive,15.873,21.033,308.67,1307,1425.818,2.114,10.571,4.344,5678,0,1,3168.0
 run_e591af9a,gebze_cd,dynamic,senaryo_yanyol_yogunluk,2026,3600.0,300,,threshold_adaptive,15.678,20.829,322.975,1297,1414.909,2.123,10.614,4.795,6219,0,1,3022.0
 run_3af727f0,gebze_cd,dynamic,senaryo_yanyol_yogunluk,42,3600.0,300,,threshold_adaptive,15.400,20.390,307.170,1309,1428.000,2.120,10.590,4.400,5754,0,2,5023.000
+run_2bd90b5b,gebze_cd,dynamic,senaryo_yanyol_yogunluk,42,3600.0,300,,threshold_adaptive,15.458,20.482,299.717,1320,1440.0,2.074,10.37,4.194,5536,0,1,10224.0
