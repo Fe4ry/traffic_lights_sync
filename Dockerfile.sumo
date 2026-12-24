@@ -1,0 +1,30 @@
+FROM python:3.11-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libx11-6 \
+    libxrender1 \
+    libxext6 \
+    libxcursor1 \
+    libxft2 \
+    libxinerama1 \
+    libxi6 \
+    libfontconfig1 \
+    libgl1 \
+    libglu1-mesa \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir eclipse-sumo traci sumolib kafka-python-ng
+
+ENV SUMO_HOME=/usr/local/lib/python3.11/site-packages/sumo
+
+COPY . .
+
+CMD ["python", "sim_bridge.py", "--corridor", "gebze_cd", "--scenario", "senaryo_yanyol_yogunluk.rou.xml", "--seed", "42", "--mode", "dynamic"]
