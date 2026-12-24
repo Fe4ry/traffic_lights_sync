@@ -26,8 +26,8 @@
 <text x="485.0" y="444" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" fill="#17243a">Orta</text>
 <rect x="661.0" y="157.0" width="70.0" height="253.0" rx="3" fill="#4c78a8"/>
 <text x="696.0" y="149.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#17243a">1353.455</text>
-<rect x="739.0" y="143.9" width="70.0" height="266.1" rx="3" fill="#f28e2b"/>
-<text x="774.0" y="135.9" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#17243a">1423.636</text>
+<rect x="739.0" y="144.0" width="70.0" height="266.0" rx="3" fill="#f28e2b"/>
+<text x="774.0" y="136.0" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#17243a">1422.909</text>
 <text x="735.0" y="444" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" fill="#17243a">Yan Yol</text>
 <rect x="670" y="54" width="14" height="14" rx="2" fill="#4c78a8"/>
 <text x="690" y="66" font-family="Segoe UI, Arial" font-size="12" fill="#17243a">Sabit</text>
