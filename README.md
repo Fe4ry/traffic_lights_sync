@@ -1,256 +1,231 @@
-# Traffic Lights Sync
+# Gerçek Zamanlı Büyük Veri Tabanlı Adaptif Trafik Sinyal Kontrol Sistemi (`traffic_lights_sync`)
 
-SUMO/TraCI, Apache Kafka, PySpark Structured Streaming ve ClickHouse kullanarak trafik ışıklarını adaptif biçimde yöneten araştırma prototipi.
+SUMO/TraCI, Apache Kafka, Spark Structured Streaming, ClickHouse ve Grafana kullanarak kavşak trafik ışıklarını canlı telemetri verilerine göre yöneten uçtan uca bir akış (streaming) simülasyon ve analiz sistemidir.
 
-## Gereksinimler
+---
 
-- Windows 10/11 veya Linux
-- Docker Desktop ve Docker Compose
-- Python 3.10 veya üzeri
-- SUMO 1.20 veya uyumlu sürüm
-- En az 4 GB RAM (önerilen 8 GB)
+## 1. Proje Özeti
 
-SUMO kurulumundan sonra `sumo` ve `sumo-gui` komutlarının terminalden erişilebilir olduğundan emin olun.
+Bu projede amaç, klasik sabit süreli sinyal planları (`dengeli`) ile gerçek zamanlı trafik yoğunluğuna tepki veren adaptif sinyal kontrolünü aynı koridor, aynı rota dosyaları ve aynı rastgelelik tohumları (`seed`) üzerinde karşılaştırmaktır.
 
-## 1. Depoyu Klonlama
+- **Kontrol Yaklaşımı:** Sistemde makine öğrenmesi **kullanılmamaktadır**. Karar mekanizması tamamen **ölçülebilir eşik (threshold) tabanlı** adaptif kurallara, kayan pencere (sliding window) ortalamalarına, histerezis (dengeye dönüş) eşiklerine ve minimum plan tutma süresine (`min_plan_hold_sec`) dayanır.
+- **Aktif Koridor:** `gebze_cd` (`TLS_1`, `TLS_2`, `TLS_3` kavşakları).
+- **Geçerli Sinyal Planları:** `dengeli`, `ana_cadde`, `yan_yol`.
+- **Tek Kaynak Konfigürasyon:** Topic adları, portlar, koridor/kavşak kenar eşleşmeleri, simülasyon süreleri ve karar eşikleri [shared/params.json](shared/params.json) dosyasında merkezi olarak tanımlanır.
 
-```powershell
-git clone https://github.com/Fe4ry/traffic_lights_sync.git
-cd traffic_lights_sync
+---
+
+## 2. Sistem Mimarisi
+
+```text
+OpenStreetMap (map.osm)
+        │
+        ▼
+  SUMO Yol Ağı (koridor.net.xml) + Trafik Senaryoları (*.rou.xml)
+        │
+        ▼
+  sim_bridge.py (TraCI + Kafka Producer / Consumer)
+        │                                  ▲
+        │ traffic-raw-events               │ traffic-signal-commands
+        ▼                                  │
+  Apache Kafka (KRaft, :9094 / :9092) ─────┘
+        │
+        ▼
+  Spark Structured Streaming (data-pipeline/streaming_job.py)
+  ├─ 15 sn pencere / 5 sn kayma (watermark: 10 sn)
+  ├─ Eşik kontrolü & histerezisli karar motoru
+  └─ ClickHouse yazımı (HTTP JSONEachRow)
+        │
+        ▼
+  ClickHouse (traffic_db, :8123 / :9000)
+        │
+        ├──► Grafana (http://localhost:3000) — Traffic Lights Live Dashboard
+        └──► dashboard.py (http://localhost:8088) — Yerel canlı izleme arayüzü
 ```
 
-## 2. Python Ortamı
+### Bileşen Tablosu
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+| Bileşen / Servis | Konteyner / Dosya | İmaj / Teknoloji | Görevi |
+| :--- | :--- | :--- | :--- |
+| **Kafka** | `traffic-kafka` ([docker-compose.yml](docker-compose.yml)) | `apache/kafka:3.7.1` (KRaft) | `traffic-raw-events` ve `traffic-signal-commands` topic'lerini taşır |
+| **Spark Master** | `traffic-spark-master` ([docker-compose.yml](docker-compose.yml)) | `apache/spark:3.5.3` | Spark küme yöneticisi ve Web UI (`:8080`) |
+| **Spark Worker** | `traffic-spark-worker` ([docker-compose.yml](docker-compose.yml)) | `apache/spark:3.5.3` | Spark akış işlerini çalıştırır (`-m 2G -c 2`) |
+| **Spark Streaming App** | `traffic-spark-app` ([data-pipeline/streaming_job.py](data-pipeline/streaming_job.py)) | PySpark + `spark-sql-kafka-0-10_2.12:3.5.3` | Canlı telemetriyi pencereleyip eşik tabanlı sinyal komutu üretir |
+| **SUMO Simülasyon** | `traffic-sumo-sim` ([Dockerfile.sumo](Dockerfile.sumo), [sim_bridge.py](sim_bridge.py)) | `python:3.11-slim` + `eclipse-sumo` / `traci` | Telemetri üretir, gelen sinyal komutlarını kavşaklara uygular |
+| **ClickHouse** | `traffic-clickhouse` ([clickhouse/init.sql](clickhouse/init.sql)) | `clickhouse/clickhouse-server:24.8` | Ham telemetri, pencere metrikleri, komutlar ve koşu özetlerini saklar |
+| **Grafana** | `traffic-grafana` ([grafana/](grafana/)) | `grafana/grafana:latest` + `grafana-clickhouse-datasource` | ClickHouse verilerini canlı panellerde görselleştirir |
+| **Yerel Dashboard** *(opsiyonel)* | [dashboard.py](dashboard.py) | Python `http.server` | ClickHouse üzerinden `http://localhost:8088` canlı tablo görünümü sunar |
+
+### ClickHouse Tabloları (`traffic_db`)
+
+[clickhouse/init.sql](clickhouse/init.sql) ile oluşturulan tablolar:
+
+- `raw_telemetry`: Kenar bazlı ham simülasyon telemetrisi
+- `windowed_metrics`: 15 saniyelik kayan pencere özet metrikleri
+- `signal_commands`: Spark karar motorunun ürettiği sinyal değişim komutları
+- `command_applications`: TraCI tarafından uygulanan komutlar ve uçtan uca gecikmeler
+- `pipeline_metrics`: Batch işleme süresi, kayıt/saniye ve kaynak sürekliliği
+- `simulation_runs`: Koşu bazlı KPI özetleri
+
+### Temel Karar Eşikleri ([shared/params.json](shared/params.json))
+
+- Kayan pencere: `15` sn (`spark_window_sec`), kayma adımı: `5` sn (`spark_slide_sec`)
+- Normalizasyon eşikleri: `vehicles_per_lane_threshold = 5.0`, `halting_per_lane_threshold = 3.5`, `avg_waiting_sec_threshold = 25.0`
+- Plan geçiş / kararlılık: `consecutive_windows_required = 1`, `min_plan_hold_sec = 90`, `max_priority_sec = 1200`
+- Giriş/çıkış skor eşikleri: `ana_cadde_entry_threshold = 0.75` (`TLS_1`, `TLS_3`), `yan_yol_entry_threshold = 1.60` (`TLS_1`, `TLS_2`, `TLS_3`), `ana_relaxed_threshold = 1.00`, `yan_to_ana_ratio = 1.25`, `balanced_exit_threshold = 0.60`
+
+---
+
+## 3. Kurulum ve Tek Komutla Çalıştırma
+
+### Ön Koşullar
+
+- [Docker](https://www.docker.com/) ve Docker Compose (`docker compose` v2)
+
+*(Yerel olarak deney veya grafik scriptlerini çalıştırmak isterseniz ayrıca Python 3.10+, SUMO ve `requirements.txt` bağımlılıkları gerekir.)*
+
+### Tek Komutla Başlatma
+
+```bash
+docker compose up -d --build
 ```
 
-## 3. SUMO Ortamı
+Bu komut Kafka, ClickHouse, Grafana, Spark Master/Worker/App ve varsayılan `sumo-sim` konteynerlerini ayağa kaldırır. `sumo-sim` varsayılan olarak şu komutla çalışır:
 
-Windows PowerShell'de `SUMO_HOME` sistem değişkenini kurulum klasörüne ayarlayın:
-
-```powershell
-$env:SUMO_HOME="C:\Program Files (x86)\Eclipse\Sumo"
-$env:PATH="$env:SUMO_HOME\bin;$env:PATH"
+```text
+python sim_bridge.py --corridor gebze_cd --scenario senaryo_yanyol_yogunluk.rou.xml --seed 42 --mode dynamic
 ```
 
-Kalıcı ayar için SUMO kurulumunun `bin` klasörünü Windows PATH değişkenine ekleyin.
+### Erişim Adresleri ve Portlar
 
-Gebze yapılandırmasını doğrulamak için:
+| Servis | Adres / Port | Kimlik Bilgisi / Not |
+| :--- | :--- | :--- |
+| **Grafana** | `http://localhost:3000` | Kullanıcı: `admin` / Şifre: `admin` (`Traffic Lights Live Dashboard` otomatik yüklenir) |
+| **Spark Master UI** | `http://localhost:8080` | Spark küme ve uygulama durumu |
+| **Spark Master RPC** | `localhost:7077` | Spark Worker ve `spark-submit` bağlantısı |
+| **ClickHouse HTTP** | `http://localhost:8123` | DB: `traffic_db`, kullanıcı: `default` / şifre: `traffic_pass` |
+| **ClickHouse Native** | `localhost:9000` | Native TCP istemci bağlantısı |
+| **Kafka (Host)** | `localhost:9094` | Docker içi adres: `kafka:9092` |
+| **Yerel Dashboard** *(opsiyonel)* | `http://localhost:8088` | `python dashboard.py` çalıştırıldığında açılır |
 
-```powershell
-sumo -c sumo\gebze_cd\koridor.sumocfg --end 1 --no-step-log true
-```
+### Log İzleme ve Kapatma
 
-## 4. Docker Altyapısını Başlatma
-
-```powershell
-docker compose up -d
+```bash
+# Konteyner durumlarını ve logları kontrol etme
 docker compose ps
-```
+docker compose logs -f spark-app sumo-sim
 
-Servisler:
-
-| Servis | Adres |
-|---|---|
-| Kafka dış portu | `localhost:9094` |
-| ClickHouse HTTP | `http://localhost:8123` |
-| Spark Master | `http://localhost:8080` |
-| Dashboard | `http://localhost:8088` |
-| Grafana | `http://localhost:3000` |
-
-İlk açılışta Spark uygulaması Kafka ve ClickHouse için gerekli Python paketini kurar. Spark loglarını izlemek için:
-
-```powershell
-docker compose logs -f spark-app
-```
-
-Grafana otomatik olarak Compose ile açılır ve `grafana-clickhouse-datasource` eklentisini kurar. Provisioning dosyaları:
-
-- `grafana/provisioning/datasources/clickhouse.yml`
-- `grafana/provisioning/dashboards/dashboards.yml`
-- `grafana/dashboards/traffic_lights.json`
-
-Başladıktan sonra tarayıcıdan `http://localhost:3000` adresini açın:
-
-- Kullanıcı: `admin`
-- Şifre: `admin`
-
-Grafana, `Traffic Lights Live Dashboard` adlı otomatik dashboard'u yükler. Mevcut `dashboard.py` alternatif dashboard olarak korunur ve `http://localhost:8088` adresinde çalışmaya devam eder.
-
-İstendiğinde tüm servisleri kapatmak için:
-
-```powershell
+# Sistemi durdurma
 docker compose down
 ```
 
-Kalıcı verileri de silmek için yalnızca açıkça onaylı temizleme yapın:
+### Yerel Deney ve Grafik Scriptleri
 
-```powershell
-docker compose down -v
-```
-
-## 5. Bağlantı Testleri
-
-Kafka ve ClickHouse bağlantısını test etmek için:
-
-```powershell
-python data-pipeline\test_core.py
-```
-
-Dashboard'u ayrıca başlatın:
-
-```powershell
-python dashboard.py
-```
-
-Tarayıcıdan `http://localhost:8088` adresini açın.
-
-## 6. Baseline ve Dinamik Deneyler
-
-Tüm sabit ve adaptif koşuları çalıştırmak için:
-
-```powershell
+```bash
+# Tüm 18 deney koşusunu (9 sabit + 9 adaptif) çalıştırır
 python run_experiments.py
-```
 
-Bu komut:
-
-- 3 senaryo,
-- 3 seed (`42`, `100`, `2026`),
-- Sabit `dengeli` ve dinamik adaptif kontrol
-
-için toplam 18 koşuyu çalıştırır.
-
-Yalnızca sabit plan deneyleri:
-
-```powershell
-python run_baseline.py
+# Sadece sabit plan (baseline) koşularını çalıştırır
 python run_baseline.py --plan dengeli
-python run_baseline.py --plan ana_cadde
-python run_baseline.py --plan yan_yol
-```
 
-Belirli bir dinamik koşu:
-
-```powershell
-python sim_bridge.py --corridor gebze_cd --scenario senaryo_orta.rou.xml --seed 42 --mode dynamic
-```
-
-Kafka kullanılmadan yerel test:
-
-```powershell
-python sim_bridge.py --corridor gebze_cd --scenario senaryo_orta.rou.xml --seed 42 --mode baseline --no-kafka
-```
-
-SUMO GUI ile çalıştırmak için:
-
-```powershell
-python sim_bridge.py --corridor gebze_cd --scenario senaryo_orta.rou.xml --seed 42 --mode dynamic --gui
-```
-
-## 7. Analiz Çıktıları
-
-Deney özetlerini yeniden hesaplamak için:
-
-```powershell
+# results/experiment_results.csv üzerinden özet CSV/JSON üretir
 python analyze_results.py
-```
 
-Çıktılar:
-
-- `results/experiment_results.csv`
-- `results/experiment_summary.csv`
-- `results/experiment_summary.json`
-- `results/experiment_manifest.json`
-- `results/tripinfo/*.xml`
-
-Karşılaştırmalı SVG grafikleri üretmek için:
-
-```powershell
+# results/experiment_summary.json üzerinden SVG grafikleri üretir
 python generate_charts.py
 ```
 
-Grafikler `results/graphs/*.svg` altına yazılır.
+---
 
-## 8. Kod ve SUMO Doğrulaması
+## 4. Proje Klasör Yapısı
 
-```powershell
-python -m compileall -q run_baseline.py sim_bridge.py analyze_results.py run_experiments.py dashboard.py data-pipeline sumo\gebze_cd\plan_uret.py
-docker compose config --quiet
-sumo -c sumo\gebze_cd\koridor.sumocfg --end 1 --no-step-log true
+```text
+traffic_lights_sync/
+├── docker-compose.yml              # Kafka, ClickHouse, Grafana, Spark ve SUMO servis tanımları
+├── Dockerfile.sumo                 # SUMO/TraCI simülasyon konteyneri imajı
+├── requirements.txt                # Python bağımlılıkları (kafka-python-ng, clickhouse-connect, pyspark)
+├── sim_bridge.py                   # SUMO/TraCI <-> Kafka köprüsü, kuyruk hesaplama ve ClickHouse özet kaydı
+├── run_baseline.py                 # Sabit sinyal planı (baseline) deney koşucusu
+├── run_experiments.py              # Sabit ve adaptif 18 koşuluk deney orkestrasyonu
+├── analyze_results.py              # Deney çıktılarından özet/karşılaştırma CSV ve JSON üreticisi
+├── generate_charts.py              # experiment_summary.json dosyasından SVG grafik üreticisi
+├── dashboard.py                    # ClickHouse verilerini okuyan hafif yerel izleme sunucusu (:8088)
+├── shared/
+│   └── params.json                 # Topic, port, koridor, eşik ve mesaj şeması sözleşmesi
+├── clickhouse/
+│   └── init.sql                    # traffic_db veritabanı ve tablo şemaları
+├── data-pipeline/
+│   ├── streaming_job.py            # Spark Structured Streaming pencereleme ve karar motoru
+│   └── test_core.py                # Çekirdek akış mantığı testleri
+├── grafana/
+│   ├── dashboards/
+│   │   └── traffic_lights.json     # Hazır Traffic Lights Live Dashboard tanımı
+│   └── provisioning/
+│       ├── dashboards/dashboards.yml
+│       └── datasources/clickhouse.yml
+├── sumo/
+│   └── gebze_cd/
+│       ├── koridor.net.xml         # OpenStreetMap'ten üretilmiş Gebze koridoru yol ağı
+│       ├── koridor.sumocfg         # Varsayılan SUMO yapılandırması
+│       ├── map.osm                 # Kaynak OpenStreetMap harita verisi
+│       ├── tls_plans.add.xml       # dengeli, ana_cadde ve yan_yol sinyal planları
+│       ├── plan_uret.py            # Alternatif TLS planlarını üreten script
+│       ├── kurallar.md             # Yol ağı geliştirme kuralları
+│       ├── senaryo_orta.rou.xml
+│       ├── senaryo_ana_cadde_yogunluk_artisi.rou.xml
+│       └── senaryo_yanyol_yogunluk.rou.xml
+└── results/
+    ├── baseline_results.csv        # Sabit plan koşu sonuçları
+    ├── experiment_manifest.json    # Deney protokolü ve rota SHA-256 doğrulama özetleri
+    ├── experiment_results.csv      # 18 koşuluk ham sonuç tablosu
+    ├── experiment_summary.csv      # Senaryo/mod bazlı istatistiksel özet (CSV)
+    ├── experiment_summary.json     # Senaryo/mod bazlı özet ve yüzde değişimler (JSON)
+    ├── graphs/                     # generate_charts.py tarafından üretilen 6 SVG grafik
+    └── tripinfo/                   # Koşu bazlı SUMO tripinfo XML çıktıları
 ```
 
-## 9. Ortak Parametreler
+---
 
-Koridor, seed, senaryo, topic, pencere, kaydırma, eşikler ve plan süreleri `shared/params.json` dosyasından okunur.
+## 5. Deneyler ve Sonuç Dosyaları
 
-Aktif prototip ayarları:
+Deney protokolü (`gebze_cd` koridoru, `3600` sn süre, ilk `300` sn ısınma / `300–3600` sn ölçüm aralığı, seed'ler: `42`, `100`, `2026`):
 
-- Aktif koridor: `gebze_cd`
-- Simülasyon süresi: 3600 saniye
-- Warm-up: 300 saniye
-- Spark pencere: 15 saniye
-- Spark kaydırma: 5 saniye
-- Minimum plan tutma süresi: 90 saniye
-- Maksimum öncelik süresi: 1200 saniye
+- **`results/experiment_results.csv`:** 3 senaryo × 3 seed × 2 mod (`baseline` / `dynamic`) olmak üzere toplam **18 koşunun** tekil sonuçlarını içerir (`avg_waiting_sec`, `weighted_waiting_sec`, `avg_travel_time_sec`, `completed_vehicles`, `throughput_vph`, `avg_queue_vehicles`, `avg_queue_length_m`, `avg_stop_count`, `total_stop_count`, `teleport_count`, `applied_commands`, `avg_pipeline_latency_ms`).
+- **`results/experiment_summary.csv` ve `results/experiment_summary.json`:** Her senaryo ve mod için ortalama (`mean`), medyan (`median`), standart sapma (`std`), `%95` güven aralığı (`ci95`) ve sabit-adaptif yüzde değişimlerini sunar.
+- **`results/experiment_manifest.json`:** Adil karşılaştırma protokolü bilgilerini ve kullanılan üç `.rou.xml` dosyasının SHA-256 özetlerini saklar.
 
-## 10. Trafik Senaryoları
+### Özet Karşılaştırma Tablosu (`results/experiment_summary.json`)
 
-- `sumo/gebze_cd/senaryo_orta.rou.xml`
-- `sumo/gebze_cd/senaryo_ana_cadde_yogunluk_artisi.rou.xml`
-- `sumo/gebze_cd/senaryo_yanyol_yogunluk.rou.xml`
+| Senaryo | Mod | Ort. Bekleme (sn) | Ağırlıklı Bekleme (sn) | Seyahat Süresi (sn) | Throughput (araç/saat) | Kuyruk (m) | Ort. Duruş | Uygulanan Komut |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `senaryo_orta` | Sabit (`dengeli`) | 11.611 | 16.228 | 227.292 | 1310.182 | 9.684 | 3.924 | 0.0 |
+| `senaryo_orta` | Adaptif | 11.611 | 16.228 | 227.292 | 1310.182 | 9.684 | 3.924 | 0.0 |
+| `senaryo_ana_cadde_yogunluk_artisi` | Sabit (`dengeli`) | 14.565 | 16.988 | 355.315 | 1580.000 | 17.228 | 6.263 | 0.0 |
+| `senaryo_ana_cadde_yogunluk_artisi` | Adaptif | 16.335 | 20.006 | 414.237 | 1581.818 | 22.396 | 10.808 | 6.333 |
+| `senaryo_yanyol_yogunluk` | Sabit (`dengeli`) | 15.921 | 21.069 | 331.657 | 1353.455 | 11.028 | 5.053 | 0.0 |
+| `senaryo_yanyol_yogunluk` | Adaptif | 15.650 | 20.751 | 312.938 | 1422.909 | 10.592 | 4.513 | 1.333 |
 
-Trafik ışığı planları `sumo/gebze_cd/tls_plans.add.xml` dosyasından uygulanır.
+### Üretilen Grafikler (`results/graphs/`)
 
-## 11. Dashboard
+[generate_charts.py](generate_charts.py) mevcut repoda `results/graphs/` klasörü altında **6 adet SVG** grafik üretmektedir:
 
-Özel dashboard `dashboard.py` ile çalıştırılır. Trafik kontrol gereksinimleri için mevcut ekranda:
+- `results/graphs/weighted_waiting_sec.svg`: Sabit ve adaptif modda ağırlıklı bekleme süresi (sn) karşılaştırması
+- `results/graphs/avg_travel_time_sec.svg`: Sabit ve adaptif modda ortalama seyahat süresi (sn) karşılaştırması
+- `results/graphs/avg_queue_vehicles.svg`: Sabit ve adaptif modda ortalama kuyruk araç sayısı karşılaştırması
+- `results/graphs/avg_queue_length_m.svg`: Sabit ve adaptif modda ortalama kuyruk uzunluğu (m) karşılaştırması
+- `results/graphs/avg_stop_count.svg`: Sabit ve adaptif modda araç başına ortalama duruş sayısı karşılaştırması
+- `results/graphs/throughput_vph.svg`: Sabit ve adaptif modda saatlik tamamlanan araç sayısı (araç/saat) karşılaştırması
 
-- Aktif koridor,
-- Pipeline kayıt sayısı,
-- Son veri kaydı,
-- Uçtan uca gecikme,
-- Kavşak telemetrisi,
-- Kontrol değişiklikleri,
-- Pipeline süreklilik bilgileri
+---
 
-bulunur.
+## 6. Lisans ve Veri Kaynakları
 
-Dashboard 5 saniyede bir ClickHouse API sorgularını yeniler.
-
-## 12. Sorun Giderme
-
-### Docker Desktop çalışmıyor
-
-Docker Desktop uygulamasını açın ve Linux containers modunun hazır olmasını bekleyin.
-
-### Kafka/Spark bağlanamıyor
-
-```powershell
-docker compose logs kafka
-docker compose logs spark-app
-docker compose restart kafka spark-app
-```
-
-### ClickHouse'a bağlanamıyor
-
-```powershell
-docker compose logs clickhouse
-docker compose restart clickhouse
-```
-
-### SUMO bulunamıyor
-
-`SUMO_HOME` ve `SUMO_HOME\bin` PATH ayarlarını kontrol edin.
-
-## 13. Kısıtlar
-
-- İzmit koridoru bu repository sürümünde bulunmamaktadır.
-- 18 deney yalnızca 3 seed içerir.
-- Canlı Docker e2e doğrulaması altyapının yerel olarak çalışır durumda olmasıyla yapılmalıdır.
-- Grafana panel verileri, `grafana-clickhouse-datasource` eklentisi ve canlı Docker containerları ile doğrulanmalıdır.
-- Mevcut `dashboard.py`, Grafana ile birlikte alternatif hafif HTTP dashboard olarak korunur.
+- **Harita Verisi:** [OpenStreetMap](https://www.openstreetmap.org/) (`sumo/gebze_cd/map.osm`) — ODbL lisansı kapsamında.
+- **Trafik Simülasyonu:** [Eclipse SUMO](https://eclipse.dev/sumo/) (`eclipse-sumo`, `traci`, `sumolib`).
+- **Temel Altyapı ve Kütüphaneler:**
+  - Apache Kafka `3.7.1`
+  - Apache Spark `3.5.3` / `pyspark==3.5.3` / `spark-sql-kafka-0-10_2.12:3.5.3`
+  - ClickHouse `24.8` / `clickhouse-connect==0.8.6`
+  - `kafka-python-ng==2.2.3`
+  - Grafana (`grafana/grafana:latest`) ve `grafana-clickhouse-datasource`
+  - Docker ve Docker Compose
