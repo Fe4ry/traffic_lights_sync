@@ -15,6 +15,10 @@ def load_params(params_path="shared/params.json"):
         return json.load(f)
 
 
+def get_clickhouse_base_url():
+    return os.getenv("CLICKHOUSE_URL", "http://localhost:8123").rstrip("/")
+
+
 def save_run_summary(
     run_id,
     corridor_id,
@@ -61,7 +65,7 @@ def save_run_summary(
         "total_stop_count": int(total_stop_count),
         "avg_pipeline_latency_ms": round(float(avg_pipeline_latency_ms), 2),
     }
-    url = "http://localhost:8123/?database=traffic_db&query=INSERT+INTO+simulation_runs+FORMAT+JSONEachRow"
+    url = f"{get_clickhouse_base_url()}/?database=traffic_db&query=INSERT+INTO+simulation_runs+FORMAT+JSONEachRow"
     req = urllib.request.Request(url, data=json.dumps(row).encode("utf-8"), method="POST")
     req.add_header("X-ClickHouse-User", "default")
     req.add_header("X-ClickHouse-Key", "traffic_pass")
@@ -117,7 +121,7 @@ def save_command_application(command_id, run_id, corridor_id, tls_id, target_pro
         "applied_timestamp_ms": int(applied_ms),
         "end_to_end_latency_ms": int(end_to_end_latency_ms),
     }
-    url = "http://localhost:8123/?database=traffic_db&query=INSERT+INTO+command_applications+FORMAT+JSONEachRow"
+    url = f"{get_clickhouse_base_url()}/?database=traffic_db&query=INSERT+INTO+command_applications+FORMAT+JSONEachRow"
     req = urllib.request.Request(url, data=json.dumps(row).encode("utf-8"), method="POST")
     req.add_header("X-ClickHouse-User", "default")
     req.add_header("X-ClickHouse-Key", "traffic_pass")
@@ -151,7 +155,13 @@ def build_sumo_cmd(corridor_cfg, scenario_file, seed, use_gui=False, end_sec=Non
 
 def parse_tripinfo(tripinfo_path, measurement_start_sec=0):
     if not os.path.exists(tripinfo_path):
-        return 0.0, 0
+        return {
+            "avg_travel_time_sec": 0.0,
+            "completed_vehicles": 0,
+            "avg_waiting_time_sec": 0.0,
+            "avg_stop_count": 0.0,
+            "total_stop_count": 0,
+        }
 
     durations = []
     waiting_times = []
@@ -236,15 +246,17 @@ def main():
     producer = None
     consumer = None
     if not args.no_kafka:
-        bootstrap = kafka_cfg["bootstrap_servers_local"]
+        bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS", kafka_cfg["bootstrap_servers_local"])
         producer = KafkaProducer(
             bootstrap_servers=bootstrap,
+            api_version=(3, 7, 0),
             value_serializer=lambda v: json.dumps(v).encode("utf-8"),
         )
         if args.mode == "dynamic":
             consumer = KafkaConsumer(
                 kafka_cfg["topic_signal_commands"],
                 bootstrap_servers=bootstrap,
+                api_version=(3, 7, 0),
                 auto_offset_reset="latest",
                 enable_auto_commit=True,
                 consumer_timeout_ms=10,
@@ -264,7 +276,7 @@ def main():
         end_sec,
         tripinfo_path,
     )
-    print(f"[BASLATILIYOR] Koridor={corridor_id} | Mod={args.mode} | Senaryo={scenario_name} | Seed={args.seed} | Kafka={'KAPALI' if args.no_kafka else 'ACIK'}")
+    print(f"[BASLATILIYOR] Koridor={corridor_id} | Mod={args.mode} | Senaryo={scenario_name} | Seed={args.seed} | Kafka={'KAPALI' if args.no_kafka else bootstrap}")
 
     traci.start(sumo_cmd)
 
